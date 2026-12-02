@@ -1,0 +1,457 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1DC791B69F7C8C11DD566D20 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E86853C0EF75344B810E8E /* AppDelegate.swift */; };
+		0480A429F991D6D394EDA0F5 /* BrowserViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81AD2F06A205DA6000DD7CB /* BrowserViewController.swift */; };
+		2F9725CDC4E3DA171610DA2D /* BrowserTabViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3C8443F569268E36CC55279 /* BrowserTabViewModel.swift */; };
+		4FFF09D3572DF4CC59F013D7 /* BrowserViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1E9144FDD9D59BBF0BA401 /* BrowserViewModel.swift */; };
+		019ADC6A39C562F5DBE38683 /* BrowserDOMInteractionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273795C3A9A6A748595667BA /* BrowserDOMInteractionService.swift */; };
+		58027FF189BD2D6486F7D6BB /* BrowserNavigationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE17D47A391DD1C6370D890 /* BrowserNavigationService.swift */; };
+		BC02A7B7C25541FDA1F90DB4 /* BrowserPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A50F133188914A6E3A1C358 /* BrowserPreferencesStore.swift */; };
+		01F50376D1A08E1C9C150881 /* BrowserSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E2FFE77FF407AED4DEEF4F /* BrowserSessionStore.swift */; };
+		D37DC6A02ACE4E6D45789B94 /* BrowserMenuCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D164AADEA08F64D477737AD6 /* BrowserMenuCoordinator.swift */; };
+		A9A81E0BBF6EA464B0DF508D /* BrowserPageActionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 316E14A69207C02967AEB6CA /* BrowserPageActionCoordinator.swift */; };
+		1A27308BF58976CA5EF858DC /* BrowserRemoteInputController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38EB72F01B5A8D5BE4B42B2B /* BrowserRemoteInputController.swift */; };
+		92DD09D315758DA8D1090C05 /* BrowserTabCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C9374304C8FC495D430D20 /* BrowserTabCoordinator.swift */; };
+		26B5274AC00EFFDDEA6D4F37 /* BrowserTabOverviewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 486BBE202CD92730640BB95F /* BrowserTabOverviewController.swift */; };
+		BF5681099FC67A3B9E9356D7 /* BrowserVideoPlaybackCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6AC80B2E4ACD6B30AC1FB2 /* BrowserVideoPlaybackCoordinator.swift */; };
+		75F35CFAD5360C18FA3C8437 /* BrowserStatusOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379BC9DFF866D27B0BCE89A0 /* BrowserStatusOverlayView.swift */; };
+		B5B3E7578BE0A18DF575CBD7 /* BrowserTopBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 077A643AAC232A2B3019401E /* BrowserTopBarView.swift */; };
+		9F442885E266840B34FF2872 /* BrowserWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 143943C187DB56339364C2BA /* BrowserWebView.swift */; };
+		AD9F5AA62CBD02D4BF00D156 /* BrowserNativeVideoAssetLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = E21B6D807B77CA2CC3FBDE1D /* BrowserNativeVideoAssetLoader.swift */; };
+		FB5D3CE54228E32FF012C8A1 /* BrowserNativeVideoPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EA2FF3025744F62C593039 /* BrowserNativeVideoPlayerViewController.swift */; };
+		688B2975A935D0212FA20355 /* BrowserWebKitRuntimeShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 852458B41DCE30C77C667C92 /* BrowserWebKitRuntimeShim.m */; };
+		CEAC008A90911993001F7F1E /* BrowserApplicationEventShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */; };
+		CF31F38941FAA4CED82D9D1B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D24597AB41A69EF187418FFF /* Assets.xcassets */; };
+		E359E76856FDA76C4F521936 /* go-back-left-arrow.png in Resources */ = {isa = PBXBuildFile; fileRef = 988211CE56A96CED1B1BEFA8 /* go-back-left-arrow.png */; };
+		E53FE88CF16B94DEDA40EBF5 /* house-outline.png in Resources */ = {isa = PBXBuildFile; fileRef = DE00055CBFCF5595B1DB78AD /* house-outline.png */; };
+		4D8E11C44B00688C240FCCB3 /* maximize-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 4F5CD0AD6226C70910FF6220 /* maximize-2.png */; };
+		59413794B95855C0DFB6C210 /* menu-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 5CD7C4B9471A1065CDC8CA64 /* menu-2.png */; };
+		D59437456B0430C10EB0DACE /* menu-button.png in Resources */ = {isa = PBXBuildFile; fileRef = BA7BC7EA4535D66BDA8F4985 /* menu-button.png */; };
+		4D351BF21C6C654B48CDA0D2 /* multi-tab.png in Resources */ = {isa = PBXBuildFile; fileRef = 042EC29DC004E072EC238709 /* multi-tab.png */; };
+		C3D6B91B0DF3691677CAF052 /* plus.png in Resources */ = {isa = PBXBuildFile; fileRef = F73BE44FE2879F7C8F8A11BF /* plus.png */; };
+		038F702A3A42361FD80D5EA2 /* refresh-button.png in Resources */ = {isa = PBXBuildFile; fileRef = CA3989B2055A46C52EAA97B4 /* refresh-button.png */; };
+		C67097EE8F452C5B1FC0FD26 /* resize-arrows.png in Resources */ = {isa = PBXBuildFile; fileRef = 79CF7ADAAB83FC01C17217F6 /* resize-arrows.png */; };
+		E5C035E5E8B14DB7A30892C0 /* right-arrow-forward.png in Resources */ = {isa = PBXBuildFile; fileRef = 5795C64194986AB63C51BC36 /* right-arrow-forward.png */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A929A5119E0B33E05C21F870 /* tvOSBrowser.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = tvOSBrowser.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		71E86853C0EF75344B810E8E /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AppDelegate.swift"; path = "tvOSBrowser/App/AppDelegate.swift"; sourceTree = SOURCE_ROOT; };
+		A81AD2F06A205DA6000DD7CB /* BrowserViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserViewController.swift"; path = "tvOSBrowser/App/BrowserViewController.swift"; sourceTree = SOURCE_ROOT; };
+		A3C8443F569268E36CC55279 /* BrowserTabViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserTabViewModel.swift"; path = "tvOSBrowser/Models/BrowserTabViewModel.swift"; sourceTree = SOURCE_ROOT; };
+		BB1E9144FDD9D59BBF0BA401 /* BrowserViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserViewModel.swift"; path = "tvOSBrowser/Models/BrowserViewModel.swift"; sourceTree = SOURCE_ROOT; };
+		273795C3A9A6A748595667BA /* BrowserDOMInteractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserDOMInteractionService.swift"; path = "tvOSBrowser/Services/BrowserDOMInteractionService.swift"; sourceTree = SOURCE_ROOT; };
+		5DE17D47A391DD1C6370D890 /* BrowserNavigationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserNavigationService.swift"; path = "tvOSBrowser/Services/BrowserNavigationService.swift"; sourceTree = SOURCE_ROOT; };
+		7A50F133188914A6E3A1C358 /* BrowserPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserPreferencesStore.swift"; path = "tvOSBrowser/Services/BrowserPreferencesStore.swift"; sourceTree = SOURCE_ROOT; };
+		C0E2FFE77FF407AED4DEEF4F /* BrowserSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserSessionStore.swift"; path = "tvOSBrowser/Services/BrowserSessionStore.swift"; sourceTree = SOURCE_ROOT; };
+		D164AADEA08F64D477737AD6 /* BrowserMenuCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserMenuCoordinator.swift"; path = "tvOSBrowser/Coordinators/BrowserMenuCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		316E14A69207C02967AEB6CA /* BrowserPageActionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserPageActionCoordinator.swift"; path = "tvOSBrowser/Coordinators/BrowserPageActionCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		38EB72F01B5A8D5BE4B42B2B /* BrowserRemoteInputController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserRemoteInputController.swift"; path = "tvOSBrowser/Coordinators/BrowserRemoteInputController.swift"; sourceTree = SOURCE_ROOT; };
+		C6C9374304C8FC495D430D20 /* BrowserTabCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserTabCoordinator.swift"; path = "tvOSBrowser/Coordinators/BrowserTabCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		486BBE202CD92730640BB95F /* BrowserTabOverviewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserTabOverviewController.swift"; path = "tvOSBrowser/Coordinators/BrowserTabOverviewController.swift"; sourceTree = SOURCE_ROOT; };
+		ED6AC80B2E4ACD6B30AC1FB2 /* BrowserVideoPlaybackCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserVideoPlaybackCoordinator.swift"; path = "tvOSBrowser/Coordinators/BrowserVideoPlaybackCoordinator.swift"; sourceTree = SOURCE_ROOT; };
+		379BC9DFF866D27B0BCE89A0 /* BrowserStatusOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserStatusOverlayView.swift"; path = "tvOSBrowser/Views/BrowserStatusOverlayView.swift"; sourceTree = SOURCE_ROOT; };
+		077A643AAC232A2B3019401E /* BrowserTopBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserTopBarView.swift"; path = "tvOSBrowser/Views/BrowserTopBarView.swift"; sourceTree = SOURCE_ROOT; };
+		143943C187DB56339364C2BA /* BrowserWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserWebView.swift"; path = "tvOSBrowser/Views/BrowserWebView.swift"; sourceTree = SOURCE_ROOT; };
+		E21B6D807B77CA2CC3FBDE1D /* BrowserNativeVideoAssetLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserNativeVideoAssetLoader.swift"; path = "tvOSBrowser/Video/BrowserNativeVideoAssetLoader.swift"; sourceTree = SOURCE_ROOT; };
+		A0EA2FF3025744F62C593039 /* BrowserNativeVideoPlayerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BrowserNativeVideoPlayerViewController.swift"; path = "tvOSBrowser/Video/BrowserNativeVideoPlayerViewController.swift"; sourceTree = SOURCE_ROOT; };
+		AB27E9B18A70D84BB37D0181 /* tvOSBrowser-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "tvOSBrowser-Bridging-Header.h"; path = "tvOSBrowser/Runtime/tvOSBrowser-Bridging-Header.h"; sourceTree = SOURCE_ROOT; };
+		16B5885031D63F1BE754ECC1 /* BrowserWebKitRuntimeShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "BrowserWebKitRuntimeShim.h"; path = "tvOSBrowser/Runtime/BrowserWebKitRuntimeShim.h"; sourceTree = SOURCE_ROOT; };
+		852458B41DCE30C77C667C92 /* BrowserWebKitRuntimeShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "BrowserWebKitRuntimeShim.m"; path = "tvOSBrowser/Runtime/BrowserWebKitRuntimeShim.m"; sourceTree = SOURCE_ROOT; };
+		C3E6C60AB9BCD5E35161D0AC /* BrowserApplicationEventShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "BrowserApplicationEventShim.h"; path = "tvOSBrowser/Runtime/BrowserApplicationEventShim.h"; sourceTree = SOURCE_ROOT; };
+		9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "BrowserApplicationEventShim.m"; path = "tvOSBrowser/Runtime/BrowserApplicationEventShim.m"; sourceTree = SOURCE_ROOT; };
+		F74F4F214CDC68F8F75D9E51 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "tvOSBrowser/Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
+		D24597AB41A69EF187418FFF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "tvOSBrowser/Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
+		988211CE56A96CED1B1BEFA8 /* go-back-left-arrow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "go-back-left-arrow.png"; path = "tvOSBrowser/Resources/MenuIcons/go-back-left-arrow.png"; sourceTree = SOURCE_ROOT; };
+		DE00055CBFCF5595B1DB78AD /* house-outline.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "house-outline.png"; path = "tvOSBrowser/Resources/MenuIcons/house-outline.png"; sourceTree = SOURCE_ROOT; };
+		4F5CD0AD6226C70910FF6220 /* maximize-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "maximize-2.png"; path = "tvOSBrowser/Resources/MenuIcons/maximize-2.png"; sourceTree = SOURCE_ROOT; };
+		5CD7C4B9471A1065CDC8CA64 /* menu-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "menu-2.png"; path = "tvOSBrowser/Resources/MenuIcons/menu-2.png"; sourceTree = SOURCE_ROOT; };
+		BA7BC7EA4535D66BDA8F4985 /* menu-button.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "menu-button.png"; path = "tvOSBrowser/Resources/MenuIcons/menu-button.png"; sourceTree = SOURCE_ROOT; };
+		042EC29DC004E072EC238709 /* multi-tab.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "multi-tab.png"; path = "tvOSBrowser/Resources/MenuIcons/multi-tab.png"; sourceTree = SOURCE_ROOT; };
+		F73BE44FE2879F7C8F8A11BF /* plus.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "plus.png"; path = "tvOSBrowser/Resources/MenuIcons/plus.png"; sourceTree = SOURCE_ROOT; };
+		CA3989B2055A46C52EAA97B4 /* refresh-button.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "refresh-button.png"; path = "tvOSBrowser/Resources/MenuIcons/refresh-button.png"; sourceTree = SOURCE_ROOT; };
+		79CF7ADAAB83FC01C17217F6 /* resize-arrows.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "resize-arrows.png"; path = "tvOSBrowser/Resources/MenuIcons/resize-arrows.png"; sourceTree = SOURCE_ROOT; };
+		5795C64194986AB63C51BC36 /* right-arrow-forward.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "right-arrow-forward.png"; path = "tvOSBrowser/Resources/MenuIcons/right-arrow-forward.png"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		804DB52E2955449D2F091C7E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		518DA81DB9B99529C0C0AEBE = {
+			isa = PBXGroup;
+			children = (
+				AD5EEC1610E9AC9A9B112178 /* tvOSBrowser */,
+				2F3A6B1E78F896718625FF06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2F3A6B1E78F896718625FF06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A929A5119E0B33E05C21F870 /* tvOSBrowser.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AD5EEC1610E9AC9A9B112178 /* tvOSBrowser */ = {
+			isa = PBXGroup;
+			children = (
+				D1D0524B025E57AFFF263442 /* App */,
+				A1C86A29E589D48EC70B6A32 /* Models */,
+				609874F33224C0C09F1FEE42 /* Services */,
+				0AEE83041638C12487422B6E /* Coordinators */,
+				38DF21AEF4612506D6BE5CBE /* Views */,
+				B1959E0F1D0B1971EAE269F3 /* Video */,
+				47EF13BD49BE517F4D7A32A0 /* Runtime */,
+				887A6F90336FF23D95C3914B /* Resources */,
+			);
+			name = tvOSBrowser;
+			sourceTree = "<group>";
+		};
+		D1D0524B025E57AFFF263442 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				71E86853C0EF75344B810E8E /* AppDelegate.swift */,
+				A81AD2F06A205DA6000DD7CB /* BrowserViewController.swift */,
+			);
+			name = App;
+			sourceTree = "<group>";
+		};
+		A1C86A29E589D48EC70B6A32 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A3C8443F569268E36CC55279 /* BrowserTabViewModel.swift */,
+				BB1E9144FDD9D59BBF0BA401 /* BrowserViewModel.swift */,
+			);
+			name = Models;
+			sourceTree = "<group>";
+		};
+		609874F33224C0C09F1FEE42 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				273795C3A9A6A748595667BA /* BrowserDOMInteractionService.swift */,
+				5DE17D47A391DD1C6370D890 /* BrowserNavigationService.swift */,
+				7A50F133188914A6E3A1C358 /* BrowserPreferencesStore.swift */,
+				C0E2FFE77FF407AED4DEEF4F /* BrowserSessionStore.swift */,
+			);
+			name = Services;
+			sourceTree = "<group>";
+		};
+		0AEE83041638C12487422B6E /* Coordinators */ = {
+			isa = PBXGroup;
+			children = (
+				D164AADEA08F64D477737AD6 /* BrowserMenuCoordinator.swift */,
+				316E14A69207C02967AEB6CA /* BrowserPageActionCoordinator.swift */,
+				38EB72F01B5A8D5BE4B42B2B /* BrowserRemoteInputController.swift */,
+				C6C9374304C8FC495D430D20 /* BrowserTabCoordinator.swift */,
+				486BBE202CD92730640BB95F /* BrowserTabOverviewController.swift */,
+				ED6AC80B2E4ACD6B30AC1FB2 /* BrowserVideoPlaybackCoordinator.swift */,
+			);
+			name = Coordinators;
+			sourceTree = "<group>";
+		};
+		38DF21AEF4612506D6BE5CBE /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				379BC9DFF866D27B0BCE89A0 /* BrowserStatusOverlayView.swift */,
+				077A643AAC232A2B3019401E /* BrowserTopBarView.swift */,
+				143943C187DB56339364C2BA /* BrowserWebView.swift */,
+			);
+			name = Views;
+			sourceTree = "<group>";
+		};
+		B1959E0F1D0B1971EAE269F3 /* Video */ = {
+			isa = PBXGroup;
+			children = (
+				E21B6D807B77CA2CC3FBDE1D /* BrowserNativeVideoAssetLoader.swift */,
+				A0EA2FF3025744F62C593039 /* BrowserNativeVideoPlayerViewController.swift */,
+			);
+			name = Video;
+			sourceTree = "<group>";
+		};
+		47EF13BD49BE517F4D7A32A0 /* Runtime */ = {
+			isa = PBXGroup;
+			children = (
+				AB27E9B18A70D84BB37D0181 /* tvOSBrowser-Bridging-Header.h */,
+				16B5885031D63F1BE754ECC1 /* BrowserWebKitRuntimeShim.h */,
+				852458B41DCE30C77C667C92 /* BrowserWebKitRuntimeShim.m */,
+				C3E6C60AB9BCD5E35161D0AC /* BrowserApplicationEventShim.h */,
+				9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */,
+			);
+			name = Runtime;
+			sourceTree = "<group>";
+		};
+		887A6F90336FF23D95C3914B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F74F4F214CDC68F8F75D9E51 /* Info.plist */,
+				D24597AB41A69EF187418FFF /* Assets.xcassets */,
+				988211CE56A96CED1B1BEFA8 /* go-back-left-arrow.png */,
+				DE00055CBFCF5595B1DB78AD /* house-outline.png */,
+				4F5CD0AD6226C70910FF6220 /* maximize-2.png */,
+				5CD7C4B9471A1065CDC8CA64 /* menu-2.png */,
+				BA7BC7EA4535D66BDA8F4985 /* menu-button.png */,
+				042EC29DC004E072EC238709 /* multi-tab.png */,
+				F73BE44FE2879F7C8F8A11BF /* plus.png */,
+				CA3989B2055A46C52EAA97B4 /* refresh-button.png */,
+				79CF7ADAAB83FC01C17217F6 /* resize-arrows.png */,
+				5795C64194986AB63C51BC36 /* right-arrow-forward.png */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		EEFB026EB4F87C96F35AD34E /* tvOSBrowser */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2F62AAE534BA46EC59716F3 /* Build configuration list for PBXNativeTarget "tvOSBrowser" */;
+			buildPhases = (
+				D8E2B34C6803A5DAEDA2CB7E /* Sources */,
+				804DB52E2955449D2F091C7E /* Frameworks */,
+				00513FA0CE487262D0410603 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = tvOSBrowser;
+			productName = tvOSBrowser;
+			productReference = A929A5119E0B33E05C21F870 /* tvOSBrowser.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4415CC7DAA3A560D3D2CDACD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					EEFB026EB4F87C96F35AD34E = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "tvOSBrowser" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 518DA81DB9B99529C0C0AEBE;
+			productRefGroup = 2F3A6B1E78F896718625FF06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EEFB026EB4F87C96F35AD34E /* tvOSBrowser */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00513FA0CE487262D0410603 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF31F38941FAA4CED82D9D1B /* Assets.xcassets in Resources */,
+				E359E76856FDA76C4F521936 /* go-back-left-arrow.png in Resources */,
+				E53FE88CF16B94DEDA40EBF5 /* house-outline.png in Resources */,
+				4D8E11C44B00688C240FCCB3 /* maximize-2.png in Resources */,
+				59413794B95855C0DFB6C210 /* menu-2.png in Resources */,
+				D59437456B0430C10EB0DACE /* menu-button.png in Resources */,
+				4D351BF21C6C654B48CDA0D2 /* multi-tab.png in Resources */,
+				C3D6B91B0DF3691677CAF052 /* plus.png in Resources */,
+				038F702A3A42361FD80D5EA2 /* refresh-button.png in Resources */,
+				C67097EE8F452C5B1FC0FD26 /* resize-arrows.png in Resources */,
+				E5C035E5E8B14DB7A30892C0 /* right-arrow-forward.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D8E2B34C6803A5DAEDA2CB7E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1DC791B69F7C8C11DD566D20 /* AppDelegate.swift in Sources */,
+				0480A429F991D6D394EDA0F5 /* BrowserViewController.swift in Sources */,
+				2F9725CDC4E3DA171610DA2D /* BrowserTabViewModel.swift in Sources */,
+				4FFF09D3572DF4CC59F013D7 /* BrowserViewModel.swift in Sources */,
+				019ADC6A39C562F5DBE38683 /* BrowserDOMInteractionService.swift in Sources */,
+				58027FF189BD2D6486F7D6BB /* BrowserNavigationService.swift in Sources */,
+				BC02A7B7C25541FDA1F90DB4 /* BrowserPreferencesStore.swift in Sources */,
+				01F50376D1A08E1C9C150881 /* BrowserSessionStore.swift in Sources */,
+				D37DC6A02ACE4E6D45789B94 /* BrowserMenuCoordinator.swift in Sources */,
+				A9A81E0BBF6EA464B0DF508D /* BrowserPageActionCoordinator.swift in Sources */,
+				1A27308BF58976CA5EF858DC /* BrowserRemoteInputController.swift in Sources */,
+				92DD09D315758DA8D1090C05 /* BrowserTabCoordinator.swift in Sources */,
+				26B5274AC00EFFDDEA6D4F37 /* BrowserTabOverviewController.swift in Sources */,
+				BF5681099FC67A3B9E9356D7 /* BrowserVideoPlaybackCoordinator.swift in Sources */,
+				75F35CFAD5360C18FA3C8437 /* BrowserStatusOverlayView.swift in Sources */,
+				B5B3E7578BE0A18DF575CBD7 /* BrowserTopBarView.swift in Sources */,
+				9F442885E266840B34FF2872 /* BrowserWebView.swift in Sources */,
+				AD9F5AA62CBD02D4BF00D156 /* BrowserNativeVideoAssetLoader.swift in Sources */,
+				FB5D3CE54228E32FF012C8A1 /* BrowserNativeVideoPlayerViewController.swift in Sources */,
+				688B2975A935D0212FA20355 /* BrowserWebKitRuntimeShim.m in Sources */,
+				CEAC008A90911993001F7F1E /* BrowserApplicationEventShim.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		969595A508627F35A110362C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = appletvos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Debug;
+		};
+		4C95F91A6D5CD87BB5DB8FDD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = appletvos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A3FD2624D90AA76C1E18FB70 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = tvOSBrowser/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 3.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo9481.tvosbrowser.swift;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "tvOSBrowser/Runtime/tvOSBrowser-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Debug;
+		};
+		CB4CAEBFF1A865FD02635BC0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = tvOSBrowser/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 3.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo9481.tvosbrowser.swift;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "tvOSBrowser/Runtime/tvOSBrowser-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 16.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7EF2517A8FE63F4681EC5EEA /* Build configuration list for PBXProject "tvOSBrowser" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				969595A508627F35A110362C /* Debug */,
+				4C95F91A6D5CD87BB5DB8FDD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F2F62AAE534BA46EC59716F3 /* Build configuration list for PBXNativeTarget "tvOSBrowser" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A3FD2624D90AA76C1E18FB70 /* Debug */,
+				CB4CAEBFF1A865FD02635BC0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4415CC7DAA3A560D3D2CDACD /* Project object */;
+}

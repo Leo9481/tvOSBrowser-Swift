@@ -1,0 +1,353 @@
+import UIKit
+
+@MainActor
+protocol BrowserWebViewDelegate: AnyObject {
+    func webView(_ webView: BrowserWebView, shouldStartLoadWith request: URLRequest?, navigationType: Int) -> Bool
+    func webView(_ webView: BrowserWebView, shouldCreateNewTabWith request: URLRequest?, navigationType: Int) -> Bool
+    func webViewDidStartLoad(_ webView: BrowserWebView)
+    func webViewDidFinishLoad(_ webView: BrowserWebView)
+    func webView(_ webView: BrowserWebView, didFailLoadWithError error: Error)
+    func webView(_ webView: BrowserWebView, didUpdateProgress progress: Double)
+}
+
+extension BrowserWebViewDelegate {
+    func webView(_ webView: BrowserWebView, shouldStartLoadWith request: URLRequest?, navigationType: Int) -> Bool { true }
+    func webView(_ webView: BrowserWebView, shouldCreateNewTabWith request: URLRequest?, navigationType: Int) -> Bool { false }
+    func webViewDidStartLoad(_ webView: BrowserWebView) {}
+    func webViewDidFinishLoad(_ webView: BrowserWebView) {}
+    func webView(_ webView: BrowserWebView, didFailLoadWithError error: Error) {}
+    func webView(_ webView: BrowserWebView, didUpdateProgress progress: Double) {}
+}
+
+@MainActor
+final class BrowserWebView: UIView {
+    weak var delegate: BrowserWebViewDelegate?
+
+    private let shim: BrowserWebKitRuntimeShim
+    private var lastRequest: URLRequest?
+    private var lastTitle: String?
+    private(set) var isLoading: Bool = false
+    private(set) var cachedWebScale: CGFloat = 1.0
+    private var hasCachedWebScale: Bool = false
+
+    var userAgent: String? {
+        didSet {
+            shim.setCustomUserAgent(userAgent)
+        }
+    }
+
+    var scalesPageToFit: Bool = false {
+        didSet {
+            applyPageScalingIfNeeded()
+        }
+    }
+
+    var scrollView: UIScrollView? {
+        shim.scrollView
+    }
+
+    var request: URLRequest? {
+        if let url = shim.currentURL {
+            return URLRequest(url: url)
+        }
+        return lastRequest
+    }
+
+    var title: String? {
+        shim.title ?? lastTitle
+    }
+
+    var canGoBack: Bool {
+        shim.canGoBack
+    }
+
+    var canGoForward: Bool {
+        shim.canGoForward
+    }
+
+    var estimatedProgress: Double {
+        shim.estimatedProgress
+    }
+
+    init(userAgent: String?, allowsInlineMediaPlayback: Bool = true) {
+        self.userAgent = userAgent
+        let userScripts = [
+            BrowserDOMInteractionService.spatialNavigationEngineScript,
+        ]
+        self.shim = BrowserWebKitRuntimeShim(
+            frame: .zero,
+            userAgent: userAgent,
+            allowsInlineMediaPlayback: allowsInlineMediaPlayback,
+            userScripts: userScripts
+        )
+        super.init(frame: .zero)
+
+        backgroundColor = .black
+        shim.delegate = self
+
+        if let runtimeView = shim.webView {
+            runtimeView.frame = bounds
+            runtimeView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            runtimeView.backgroundColor = .black
+            addSubview(runtimeView)
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        shim.webView?.frame = bounds
+        hasCachedWebScale = false
+        applyPageScalingIfNeeded()
+    }
+
+    override var isUserInteractionEnabled: Bool {
+        didSet {
+            shim.webView?.isUserInteractionEnabled = isUserInteractionEnabled
+            shim.scrollView?.isUserInteractionEnabled = isUserInteractionEnabled
+        }
+    }
+
+    func loadRequest(_ request: URLRequest) {
+        lastRequest = request
+        shim.load(request)
+    }
+
+    func reload() {
+        shim.reload()
+    }
+
+    func stopLoading() {
+        shim.stopLoading()
+    }
+
+    func goBack() {
+        shim.goBack()
+    }
+
+    func goForward() {
+        shim.goForward()
+    }
+
+    /// Evaluates JavaScript asynchronously using Swift concurrency without blocking or pumping the run loop.
+    @discardableResult
+    func evaluateJavaScript(_ script: String) async -> String? {
+        guard !script.isEmpty else { return nil }
+        return await withCheckedContinuation { continuation in
+            shim.evaluateJavaScript(script) { result, _ in
+                continuation.resume(returning: result)
+            }
+        }
+    }
+
+    /// Returns the ratio of UIKit view points to DOM CSS pixels, caching the result between layout/page changes.
+    func webScale(forceRefresh: Bool = false) async -> CGFloat {
+        if hasCachedWebScale && !forceRefresh && cachedWebScale > 0 {
+            return cachedWebScale
+        }
+        guard let raw = await evaluateJavaScript("window.innerWidth"),
+              let innerWidth = Double(raw),
+              innerWidth > 0,
+              bounds.width > 0 else {
+            return cachedWebScale > 0 ? cachedWebScale : 1.0
+        }
+        let scale = bounds.width / CGFloat(innerWidth)
+        if scale > 0 {
+            cachedWebScale = scale
+            hasCachedWebScale = true
+        }
+        return cachedWebScale
+    }
+
+    func pauseAllMediaPlayback() {
+        shim.pauseAllNativeMediaPlayback()
+
+        let pauseScript = """
+        (function(){
+            function safe(fn){ try { fn(); } catch (e) {} }
+            var media = document.querySelectorAll('video,audio');
+            for (var i = 0; i < media.length; i++) {
+                var el = media[i];
+                safe(function(){ el.pause(); });
+                safe(function(){ el.autoplay = false; });
+                safe(function(){ el.removeAttribute('autoplay'); });
+            }
+            var frames = document.querySelectorAll('iframe');
+            for (var j = 0; j < frames.length; j++) {
+                var src = String(frames[j].src || '').toLowerCase();
+                if (!src) continue;
+                safe(function(){
+                    if (src.indexOf('youtube.com') !== -1 || src.indexOf('youtube-nocookie.com') !== -1) {
+                        frames[j].contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:''}), '*');
+                    } else if (src.indexOf('vimeo.com') !== -1) {
+                        frames[j].contentWindow.postMessage(JSON.stringify({method:'pause'}), '*');
+                    }
+                });
+            }
+        })();
+        """
+        Task { @MainActor [weak self] in
+            await self?.evaluateJavaScript(pauseScript)
+        }
+    }
+
+    func runtimeMediaPreferenceReport() -> String {
+        shim.runtimeMediaPreferenceReport()
+    }
+
+    private func applyPageScalingIfNeeded() {
+        guard let scrollView = shim.scrollView, !scrollView.bounds.isEmpty else { return }
+
+        var zoomValue: Double = 1.0
+        if scalesPageToFit {
+            let contentWidth = scrollView.contentSize.width
+            let boundsWidth = scrollView.bounds.width
+            if contentWidth > 1.0 && boundsWidth > 1.0 {
+                zoomValue = Double(min(1.0, max(0.25, boundsWidth / contentWidth)))
+            }
+        }
+
+        if shim.setPageZoom(zoomValue) {
+            return
+        }
+
+        let script: String
+        if zoomValue == 1.0 {
+            script = "document.documentElement.style.zoom=''; document.body.style.zoom='';"
+        } else {
+            let formatted = String(format: "%.4f", zoomValue)
+            script = "document.documentElement.style.zoom='\(formatted)'; document.body.style.zoom='\(formatted)';"
+        }
+        Task { @MainActor [weak self] in
+            await self?.evaluateJavaScript(script)
+        }
+    }
+
+    // MARK: - Async Cookie & Website Data Management
+
+    static func allCookies() async -> [HTTPCookie] {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.getAllCookies { cookies in
+                continuation.resume(returning: cookies)
+            }
+        }
+    }
+
+    static func cookieDataRepresentation() async -> Data? {
+        let cookies = await allCookies()
+        return try? NSKeyedArchiver.archivedData(withRootObject: cookies, requiringSecureCoding: false)
+    }
+
+    static func restoreCookies(from data: Data?) async {
+        guard let data, !data.isEmpty else { return }
+        let allowedClasses: [AnyClass] = [NSArray.self, HTTPCookie.self]
+        guard let cookies = try? NSKeyedUnarchiver.unarchivedObject(ofClasses: allowedClasses, from: data) as? [HTTPCookie],
+              !cookies.isEmpty else {
+            return
+        }
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.setCookies(cookies) {
+                continuation.resume()
+            }
+        }
+    }
+
+    static func clearCachedData() async {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.clearCachedData {
+                continuation.resume()
+            }
+        }
+    }
+
+    static func clearCookies() async {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.clearCookies {
+                continuation.resume()
+            }
+        }
+    }
+
+    static func resetWebsiteData() async {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.resetWebsiteData {
+                continuation.resume()
+            }
+        }
+    }
+}
+
+// MARK: - BrowserWebKitRuntimeDelegate
+
+extension BrowserWebView: BrowserWebKitRuntimeDelegate {
+    nonisolated func runtimeWebViewShouldAllowNavigationRequest(
+        _ request: URLRequest?,
+        navigationType: Int,
+        isMainFrame: Bool
+    ) -> Bool {
+        MainActor.assumeIsolated {
+            let shouldAllow = delegate?.webView(self, shouldStartLoadWith: request, navigationType: navigationType) ?? true
+            if shouldAllow && isMainFrame, let request {
+                lastRequest = request
+            }
+            return shouldAllow
+        }
+    }
+
+    nonisolated func runtimeWebViewDidRequestNewTab(with request: URLRequest?, navigationType: Int) {
+        MainActor.assumeIsolated {
+            let handled = delegate?.webView(self, shouldCreateNewTabWith: request, navigationType: navigationType) ?? false
+            if !handled, let request {
+                let shouldAllow = delegate?.webView(self, shouldStartLoadWith: request, navigationType: navigationType) ?? true
+                if shouldAllow {
+                    loadRequest(request)
+                }
+            }
+        }
+    }
+
+    nonisolated func runtimeWebViewDidStartNavigation() {
+        MainActor.assumeIsolated {
+            isLoading = true
+            delegate?.webViewDidStartLoad(self)
+        }
+    }
+
+    nonisolated func runtimeWebViewDidFinishNavigation() {
+        MainActor.assumeIsolated {
+            isLoading = false
+            lastTitle = shim.title
+            lastRequest = request
+            hasCachedWebScale = false
+            applyPageScalingIfNeeded()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                _ = await self.webScale(forceRefresh: true)
+            }
+            delegate?.webViewDidFinishLoad(self)
+        }
+    }
+
+    nonisolated func runtimeWebViewDidFailNavigationWithError(_ error: Error) {
+        MainActor.assumeIsolated {
+            isLoading = false
+            delegate?.webView(self, didFailLoadWithError: error)
+        }
+    }
+
+    nonisolated func runtimeWebViewWebContentProcessDidTerminate() {
+        MainActor.assumeIsolated {
+            isLoading = false
+        }
+    }
+
+    nonisolated func runtimeWebViewDidUpdateEstimatedProgress(_ progress: Double) {
+        MainActor.assumeIsolated {
+            delegate?.webView(self, didUpdateProgress: progress)
+        }
+    }
+}

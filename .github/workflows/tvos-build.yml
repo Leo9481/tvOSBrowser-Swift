@@ -1,0 +1,42 @@
+name: Build tvOS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-tvos:
+    name: Compile tvOS (Simulator)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode and tvOS SDK versions
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build tvOSBrowser (Debug, tvOS Simulator)
+        run: |
+          xcodebuild \
+            -project tvOSBrowser.xcodeproj \
+            -scheme tvOSBrowser \
+            -configuration Debug \
+            -sdk appletvsimulator \
+            -destination 'generic/platform=tvOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build tvOSBrowser (Release, tvOS Device Generic)
+        run: |
+          xcodebuild \
+            -project tvOSBrowser.xcodeproj \
+            -scheme tvOSBrowser \
+            -configuration Release \
+            -sdk appletvos \
+            -destination 'generic/platform=tvOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
