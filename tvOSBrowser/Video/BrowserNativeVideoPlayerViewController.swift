@@ -86,7 +86,8 @@ final class BrowserNativeVideoPlayerViewController: AVPlayerViewController, Brow
 
     // MARK: - BrowserNativeVideoPlayerEventTarget
 
-    @objc func togglePlayback() {
+    @objc(togglePlayback)
+    func togglePlayback() {
         guard let player else { return }
         if player.rate > 0 {
             player.pause()
@@ -95,7 +96,8 @@ final class BrowserNativeVideoPlayerViewController: AVPlayerViewController, Brow
         }
     }
 
-    @objc func skip(byInterval delta: TimeInterval) {
+    @objc(skipByInterval:)
+    func skip(byInterval delta: TimeInterval) {
         guard let player, let item = player.currentItem else { return }
         var current = CMTimeGetSeconds(player.currentTime())
         if !current.isFinite { current = 0 }
@@ -110,7 +112,8 @@ final class BrowserNativeVideoPlayerViewController: AVPlayerViewController, Brow
         player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
-    @objc func scrub(byHorizontalDelta delta: CGFloat) {
+    @objc(scrubByHorizontalDelta:)
+    func scrub(byHorizontalDelta delta: CGFloat) {
         let secondsDelta = TimeInterval(delta) / 4.0
         guard abs(secondsDelta) >= 0.01 else { return }
         skip(byInterval: secondsDelta)

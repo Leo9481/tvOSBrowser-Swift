@@ -133,8 +133,8 @@ final class BrowserViewController: UIViewController {
         center.addObserver(self, selector: #selector(handlePersistSession), name: UIApplication.willResignActiveNotification, object: nil)
         center.addObserver(self, selector: #selector(handlePersistSession), name: UIApplication.didEnterBackgroundNotification, object: nil)
         center.addObserver(self, selector: #selector(handlePersistSession), name: UIApplication.willTerminateNotification, object: nil)
-        center.addObserver(self, selector: #selector(handleGlobalSelectPressEnded), name: .BrowserGlobalSelectPressEnded, object: nil)
-        center.addObserver(self, selector: #selector(handleGlobalDPadPressEnded(_:)), name: .BrowserGlobalDPadPressEnded, object: nil)
+        center.addObserver(self, selector: #selector(handleGlobalSelectPressEnded), name: .browserGlobalSelectPressEnded, object: nil)
+        center.addObserver(self, selector: #selector(handleGlobalDPadPressEnded(_:)), name: .browserGlobalDPadPressEnded, object: nil)
     }
 
     @objc private func handleAppDidBecomeActive() {

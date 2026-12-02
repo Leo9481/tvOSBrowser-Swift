@@ -332,7 +332,7 @@ extension BrowserWebView: BrowserWebKitRuntimeDelegate {
         }
     }
 
-    nonisolated func runtimeWebViewDidFailNavigationWithError(_ error: Error) {
+    nonisolated func runtimeWebViewDidFailNavigation(withError error: Error) {
         MainActor.assumeIsolated {
             isLoading = false
             delegate?.webView(self, didFailLoadWithError: error)

@@ -6,14 +6,21 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (BOOL)runtimeWebViewShouldAllowNavigationRequest:(nullable NSURLRequest *)request
                                     navigationType:(NSInteger)navigationType
-                                       isMainFrame:(BOOL)isMainFrame;
+                                       isMainFrame:(BOOL)isMainFrame
+    NS_SWIFT_NAME(runtimeWebViewShouldAllowNavigationRequest(_:navigationType:isMainFrame:));
 - (void)runtimeWebViewDidRequestNewTabWithRequest:(nullable NSURLRequest *)request
-                                   navigationType:(NSInteger)navigationType;
-- (void)runtimeWebViewDidStartNavigation;
-- (void)runtimeWebViewDidFinishNavigation;
-- (void)runtimeWebViewDidFailNavigationWithError:(NSError *)error;
-- (void)runtimeWebViewWebContentProcessDidTerminate;
-- (void)runtimeWebViewDidUpdateEstimatedProgress:(double)progress;
+                                   navigationType:(NSInteger)navigationType
+    NS_SWIFT_NAME(runtimeWebViewDidRequestNewTab(with:navigationType:));
+- (void)runtimeWebViewDidStartNavigation
+    NS_SWIFT_NAME(runtimeWebViewDidStartNavigation());
+- (void)runtimeWebViewDidFinishNavigation
+    NS_SWIFT_NAME(runtimeWebViewDidFinishNavigation());
+- (void)runtimeWebViewDidFailNavigationWithError:(NSError *)error
+    NS_SWIFT_NAME(runtimeWebViewDidFailNavigation(withError:));
+- (void)runtimeWebViewWebContentProcessDidTerminate
+    NS_SWIFT_NAME(runtimeWebViewWebContentProcessDidTerminate());
+- (void)runtimeWebViewDidUpdateEstimatedProgress:(double)progress
+    NS_SWIFT_NAME(runtimeWebViewDidUpdateEstimatedProgress(_:));
 
 @end
 

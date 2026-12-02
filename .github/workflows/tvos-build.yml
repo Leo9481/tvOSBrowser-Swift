@@ -12,7 +12,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Show Xcode and tvOS SDK versions
         run: |
@@ -21,6 +21,7 @@ jobs:
 
       - name: Build tvOSBrowser (Debug, tvOS Simulator)
         run: |
+          set -o pipefail
           xcodebuild \
             -project tvOSBrowser.xcodeproj \
             -scheme tvOSBrowser \
@@ -28,10 +29,16 @@ jobs:
             -sdk appletvsimulator \
             -destination 'generic/platform=tvOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build 2>&1 | tee build-sim.log || {
+              grep -E "(error:|fatal error:)" build-sim.log | head -n 30 | while IFS= read -r line; do
+                echo "::error::$line"
+              done
+              exit 1
+            }
 
       - name: Build tvOSBrowser (Release, tvOS Device Generic)
         run: |
+          set -o pipefail
           xcodebuild \
             -project tvOSBrowser.xcodeproj \
             -scheme tvOSBrowser \
@@ -39,4 +46,9 @@ jobs:
             -sdk appletvos \
             -destination 'generic/platform=tvOS' \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            build 2>&1 | tee build-device.log || {
+              grep -E "(error:|fatal error:)" build-device.log | head -n 30 | while IFS= read -r line; do
+                echo "::error::$line"
+              done
+              exit 1
+            }
