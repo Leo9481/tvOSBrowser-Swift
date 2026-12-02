@@ -31,6 +31,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             : BrowserPreferencesStore.desktopUserAgent
         restoreCookiesFromDefaults()
 
+        if let e = zb_engine_new(nil, "||example-ads.test^\n##.ad-banner") {
+            zb_engine_free(e)
+            NSLog("zb_adblock linked")
+        }
+
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = BrowserViewController()
         window.makeKeyAndVisible()

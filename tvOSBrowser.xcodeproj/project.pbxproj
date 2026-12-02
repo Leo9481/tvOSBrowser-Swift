@@ -67,6 +67,7 @@
 		852458B41DCE30C77C667C92 /* BrowserWebKitRuntimeShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "BrowserWebKitRuntimeShim.m"; path = "tvOSBrowser/Runtime/BrowserWebKitRuntimeShim.m"; sourceTree = SOURCE_ROOT; };
 		C3E6C60AB9BCD5E35161D0AC /* BrowserApplicationEventShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "BrowserApplicationEventShim.h"; path = "tvOSBrowser/Runtime/BrowserApplicationEventShim.h"; sourceTree = SOURCE_ROOT; };
 		9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "BrowserApplicationEventShim.m"; path = "tvOSBrowser/Runtime/BrowserApplicationEventShim.m"; sourceTree = SOURCE_ROOT; };
+		35DDD0BA752899DF74BA2334 /* ZBAdblock.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ZBAdblock.h"; path = "tvOSBrowser/Runtime/ZBAdblock.h"; sourceTree = SOURCE_ROOT; };
 		F74F4F214CDC68F8F75D9E51 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "tvOSBrowser/Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
 		D24597AB41A69EF187418FFF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "tvOSBrowser/Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
 		988211CE56A96CED1B1BEFA8 /* go-back-left-arrow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "go-back-left-arrow.png"; path = "tvOSBrowser/Resources/MenuIcons/go-back-left-arrow.png"; sourceTree = SOURCE_ROOT; };
@@ -192,6 +193,7 @@
 				852458B41DCE30C77C667C92 /* BrowserWebKitRuntimeShim.m */,
 				C3E6C60AB9BCD5E35161D0AC /* BrowserApplicationEventShim.h */,
 				9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */,
+				35DDD0BA752899DF74BA2334 /* ZBAdblock.h */,
 			);
 			name = Runtime;
 			sourceTree = "<group>";
@@ -395,7 +397,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"LIBRARY_SEARCH_PATHS[sdk=appletvos*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock";
+				"LIBRARY_SEARCH_PATHS[sdk=appletvsimulator*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock-sim";
 				MARKETING_VERSION = 3.0.0;
+				OTHER_LDFLAGS = "$(inherited) -lzb_adblock -lresolv";
 				PRODUCT_BUNDLE_IDENTIFIER = com.leo9481.tvosbrowser.swift;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -419,7 +424,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				"LIBRARY_SEARCH_PATHS[sdk=appletvos*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock";
+				"LIBRARY_SEARCH_PATHS[sdk=appletvsimulator*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock-sim";
 				MARKETING_VERSION = 3.0.0;
+				OTHER_LDFLAGS = "$(inherited) -lzb_adblock -lresolv";
 				PRODUCT_BUNDLE_IDENTIFIER = com.leo9481.tvosbrowser.swift;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

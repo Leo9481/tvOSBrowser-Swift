@@ -9,5 +9,9 @@ DerivedData/
 *.dSYM.zip
 *.dSYM
 
+# Rust / Vendored build artifacts
+rust/zb-adblock/target/
+tvOSBrowser/Vendor/
+
 # macOS
 .DS_Store

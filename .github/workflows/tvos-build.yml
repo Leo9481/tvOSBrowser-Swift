@@ -19,6 +19,23 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Build the ad-block engine (Brave's adblock-rust, MPL-2.0)
+        working-directory: rust/zb-adblock
+        env:
+          RUST_NIGHTLY: "nightly-2026-11-15"
+          TVOS_DEPLOYMENT_TARGET: "16.0"
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUST_NIGHTLY" --profile minimal --component rust-src
+          build() {
+            cargo +"$RUST_NIGHTLY" build -Zbuild-std=std,panic_abort --release --target "$1"
+            mkdir -p "../../tvOSBrowser/Vendor/$2"
+            cp "target/$1/release/libzb_adblock.a" "../../tvOSBrowser/Vendor/$2/"
+          }
+          build aarch64-apple-tvos adblock          # device
+          build x86_64-apple-tvos  adblock-sim      # simulator on the Intel runner
+          ls -lh ../../tvOSBrowser/Vendor/adblock ../../tvOSBrowser/Vendor/adblock-sim
+
       - name: Build tvOSBrowser (Debug, tvOS Simulator)
         run: |
           set -o pipefail
