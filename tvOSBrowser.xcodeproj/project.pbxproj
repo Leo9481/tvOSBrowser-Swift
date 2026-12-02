@@ -397,10 +397,20 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				"LIBRARY_SEARCH_PATHS[sdk=appletvos*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock";
-				"LIBRARY_SEARCH_PATHS[sdk=appletvsimulator*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock-sim";
+				"LIBRARY_SEARCH_PATHS[sdk=appletvos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/tvOSBrowser/Vendor/adblock",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=appletvsimulator*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/tvOSBrowser/Vendor/adblock-sim",
+				);
 				MARKETING_VERSION = 3.0.0;
-				OTHER_LDFLAGS = "$(inherited) -lzb_adblock -lresolv";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lzb_adblock",
+					"-lresolv",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.leo9481.tvosbrowser.swift;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -424,10 +434,20 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				"LIBRARY_SEARCH_PATHS[sdk=appletvos*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock";
-				"LIBRARY_SEARCH_PATHS[sdk=appletvsimulator*]" = "$(inherited) $(SRCROOT)/tvOSBrowser/Vendor/adblock-sim";
+				"LIBRARY_SEARCH_PATHS[sdk=appletvos*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/tvOSBrowser/Vendor/adblock",
+				);
+				"LIBRARY_SEARCH_PATHS[sdk=appletvsimulator*]" = (
+					"$(inherited)",
+					"$(SRCROOT)/tvOSBrowser/Vendor/adblock-sim",
+				);
 				MARKETING_VERSION = 3.0.0;
-				OTHER_LDFLAGS = "$(inherited) -lzb_adblock -lresolv";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lzb_adblock",
+					"-lresolv",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.leo9481.tvosbrowser.swift;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

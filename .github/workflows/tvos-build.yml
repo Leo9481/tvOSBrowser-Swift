@@ -19,7 +19,17 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
 
+      - name: Cache Rust ad-block engine artifacts
+        id: rust-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            tvOSBrowser/Vendor/adblock
+            tvOSBrowser/Vendor/adblock-sim
+          key: zb-adblock-tvos-nightly-2026-11-15-${{ hashFiles('rust/zb-adblock/Cargo.toml', 'rust/zb-adblock/src/lib.rs') }}
+
       - name: Build the ad-block engine (Brave's adblock-rust, MPL-2.0)
+        if: steps.rust-cache.outputs.cache-hit != 'true'
         working-directory: rust/zb-adblock
         env:
           RUST_NIGHTLY: "nightly-2026-11-15"
@@ -27,14 +37,19 @@ jobs:
         run: |
           set -euo pipefail
           rustup toolchain install "$RUST_NIGHTLY" --profile minimal --component rust-src
-          build() {
+          build_target() {
             cargo +"$RUST_NIGHTLY" build -Zbuild-std=std,panic_abort --release --target "$1"
-            mkdir -p "../../tvOSBrowser/Vendor/$2"
-            cp "target/$1/release/libzb_adblock.a" "../../tvOSBrowser/Vendor/$2/"
           }
-          build aarch64-apple-tvos adblock          # device
-          build x86_64-apple-tvos  adblock-sim      # simulator on the Intel runner
-          ls -lh ../../tvOSBrowser/Vendor/adblock ../../tvOSBrowser/Vendor/adblock-sim
+          build_target aarch64-apple-tvos
+          build_target x86_64-apple-tvos
+          build_target aarch64-apple-tvos-sim
+          mkdir -p ../../tvOSBrowser/Vendor/adblock ../../tvOSBrowser/Vendor/adblock-sim
+          cp target/aarch64-apple-tvos/release/libzb_adblock.a ../../tvOSBrowser/Vendor/adblock/libzb_adblock.a
+          lipo -create \
+            target/x86_64-apple-tvos/release/libzb_adblock.a \
+            target/aarch64-apple-tvos-sim/release/libzb_adblock.a \
+            -output ../../tvOSBrowser/Vendor/adblock-sim/libzb_adblock.a
+          lipo -info ../../tvOSBrowser/Vendor/adblock/libzb_adblock.a ../../tvOSBrowser/Vendor/adblock-sim/libzb_adblock.a
 
       - name: Build tvOSBrowser (Debug, tvOS Simulator)
         run: |
@@ -47,7 +62,7 @@ jobs:
             -destination 'generic/platform=tvOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build-sim.log || {
-              grep -E "(error:|fatal error:)" build-sim.log | head -n 30 | while IFS= read -r line; do
+              grep -E "(error:|fatal error:|ld:|Undefined symbols)" build-sim.log | head -n 40 | while IFS= read -r line; do
                 echo "::error::$line"
               done
               exit 1
@@ -64,7 +79,7 @@ jobs:
             -destination 'generic/platform=tvOS' \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build-device.log || {
-              grep -E "(error:|fatal error:)" build-device.log | head -n 30 | while IFS= read -r line; do
+              grep -E "(error:|fatal error:|ld:|Undefined symbols)" build-device.log | head -n 40 | while IFS= read -r line; do
                 echo "::error::$line"
               done
               exit 1
