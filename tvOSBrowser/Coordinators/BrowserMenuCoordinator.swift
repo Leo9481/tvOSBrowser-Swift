@@ -299,9 +299,9 @@ final class BrowserMenuCoordinator {
     private weak var host: BrowserMenuCoordinatorHost?
     private let preferencesStore: BrowserPreferencesStore
 
-    init(host: BrowserMenuCoordinatorHost, preferencesStore: BrowserPreferencesStore = BrowserPreferencesStore()) {
+    init(host: BrowserMenuCoordinatorHost, preferencesStore: BrowserPreferencesStore? = nil) {
         self.host = host
-        self.preferencesStore = preferencesStore
+        self.preferencesStore = preferencesStore ?? BrowserPreferencesStore()
         self.preferencesStore.ensureUserAgentConsistency()
     }
 

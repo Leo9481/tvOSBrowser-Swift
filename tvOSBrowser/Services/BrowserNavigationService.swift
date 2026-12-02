@@ -5,8 +5,8 @@ final class BrowserNavigationService {
     private static let maximumHistoryCount = 100
     private let preferencesStore: BrowserPreferencesStore
 
-    init(preferencesStore: BrowserPreferencesStore = BrowserPreferencesStore()) {
-        self.preferencesStore = preferencesStore
+    init(preferencesStore: BrowserPreferencesStore? = nil) {
+        self.preferencesStore = preferencesStore ?? BrowserPreferencesStore()
         self.preferencesStore.ensureUserAgentConsistency()
     }
 
