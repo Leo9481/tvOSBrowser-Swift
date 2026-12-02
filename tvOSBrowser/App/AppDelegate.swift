@@ -30,12 +30,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             ? BrowserPreferencesStore.mobileUserAgent
             : BrowserPreferencesStore.desktopUserAgent
         restoreCookiesFromDefaults()
-
-        if let e = zb_engine_new(nil, "||example-ads.test^\n##.ad-banner") {
-            zb_engine_free(e)
-            NSLog("zb_adblock linked")
-        }
-
         ContentBlocker.shared.start()
 
         let window = UIWindow(frame: UIScreen.main.bounds)

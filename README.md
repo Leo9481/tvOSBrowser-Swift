@@ -20,6 +20,11 @@ A modern Swift port of [tvOSBrowser](https://github.com/Leo9481/tvOSBrowser) for
   - **Smart top-bar handoff**: Pressing Up scrolls up first when scrolled down, and hands off to the top bar when at the top edge.
   - **Auto-focus** on page load and mode switches, **direct element activation** (no stale coordinate misses), **adaptive spring-animated focus ring**, and a **Safari-style bottom-left link/element preview pill**.
   - Smooth **hold-to-repeat acceleration** and floating **mode indicator toasts**.
+- **Z-Browser Ad & Tracker Blocker**:
+  - Network blocking via WebKit `WKContentRuleListStore` (EasyList, EasyPrivacy, uBlock Origin lists, Peter Lowe's list, and HaGeZi Light) with automatic daily updates stored in tvOS `Caches`.
+  - Cosmetic filtering (`##` selectors) and uBlock Origin scriptlets (`1.77.4`) powered by Brave's `adblock-rust` (`0.13.6`) compiled for tvOS (`aarch64-apple-tvos` + universal Simulator).
+  - Built-in Adcash scriptlet, DuckDuckGo `autoconsent` cookie-banner dismissal, and list-based + no-press popup/redirect blocking.
+  - Side Menu controls for Block Ads, Block Trackers, Hide Cookie Banners, per-site toggle, manual filter-list updates, and Content Blocking Diagnostics. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Performance & Usability**:
   - Cached `window.innerWidth` web-scale factor instead of querying JS on every hover/scroll frame.
   - Throttled and coalesced async hover checks in Cursor Mode for smooth 60fps pointer movement.

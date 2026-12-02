@@ -393,6 +393,7 @@ final class BrowserMenuCoordinator {
                     self?.applyUserAgent(nextUA, mobileMode: !mobileMode)
                 },
             ]),
+            makeContentBlockingSection(),
             BrowserAdvancedMenuSection(title: "Diagnostics", items: [
                 BrowserAdvancedMenuItem(title: "Content Blocking Diagnostics", style: .default) { [weak self] in
                     self?.presentContentBlockingDiagnostics()
@@ -424,6 +425,67 @@ final class BrowserMenuCoordinator {
                 },
             ]),
         ]
+    }
+
+    private func makeContentBlockingSection() -> BrowserAdvancedMenuSection {
+        let blocker = ContentBlocker.shared
+        let settings = blocker.settings
+
+        var items: [BrowserAdvancedMenuItem] = [
+            BrowserAdvancedMenuItem(
+                title: "Block Ads: \(settings.ads ? "On" : "Off")",
+                style: .default
+            ) { [weak self] in
+                let updated = ContentBlocker.shared.settings.with(.ads, on: !settings.ads)
+                ContentBlocker.shared.update(updated)
+                self?.host?.browserShowStatusToast("Block Ads: \(updated.ads ? "On" : "Off")")
+            },
+            BrowserAdvancedMenuItem(
+                title: "Block Trackers: \(settings.trackers ? "On" : "Off")",
+                style: .default
+            ) { [weak self] in
+                let updated = ContentBlocker.shared.settings.with(.trackers, on: !settings.trackers)
+                ContentBlocker.shared.update(updated)
+                self?.host?.browserShowStatusToast("Block Trackers: \(updated.trackers ? "On" : "Off")")
+            },
+            BrowserAdvancedMenuItem(
+                title: "Hide Cookie Banners: \(settings.cookieBanners ? "On" : "Off")",
+                style: .default
+            ) { [weak self] in
+                let updated = ContentBlocker.shared.settings.with(.cookieBanners, on: !settings.cookieBanners)
+                ContentBlocker.shared.update(updated)
+                self?.host?.browserShowStatusToast("Hide Cookie Banners: \(updated.cookieBanners ? "On" : "Off")")
+            },
+        ]
+
+        if let hostName = host?.browserWebView?.request?.url?.host, !hostName.isEmpty {
+            let siteKey = blockingSiteKey(hostName)
+            let isAllOff = settings.allOff(for: hostName)
+            let title = isAllOff ? "Turn On Blocking on \(siteKey)" : "Turn Off Blocking on \(siteKey)"
+            items.append(BrowserAdvancedMenuItem(title: title, style: .default) { [weak self] in
+                let targetOn = isAllOff
+                var updated = ContentBlocker.shared.settings
+                for category in BlockCategory.allCases {
+                    updated = updated.withSite(category, host: hostName, on: targetOn)
+                }
+                ContentBlocker.shared.update(updated)
+                self?.host?.browserShowStatusToast(targetOn ? "Blocking On for \(siteKey)" : "Blocking Off for \(siteKey)")
+            })
+        }
+
+        items.append(BrowserAdvancedMenuItem(title: "Update Filter Lists Now", style: .default) { [weak self] in
+            self?.host?.browserShowStatusToast("Updating Filter Lists…")
+            Task { @MainActor [weak self] in
+                let lastModified = await ContentBlocker.shared.forceUpdateLists()
+                if let lastModified, let displayDate = FilterListUpdates.displayDate(lastModified) {
+                    self?.host?.browserShowStatusToast("Filter Lists Updated (\(displayDate))")
+                } else {
+                    self?.host?.browserShowStatusToast("Filter Lists Up to Date")
+                }
+            }
+        })
+
+        return BrowserAdvancedMenuSection(title: "Content Blocking", items: items)
     }
 
     // MARK: - Actions
