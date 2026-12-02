@@ -736,6 +736,10 @@ extension BrowserViewController: BrowserWebViewDelegate {
         tabCoordinator.webViewDidUpdateProgress(progress, webView: webView)
     }
 
+    func webView(_ webView: BrowserWebView, didBlockPopupOrRedirect message: String) {
+        statusOverlayView.showToast(message)
+    }
+
     func webViewDidFinishLoad(_ webView: BrowserWebView) {
         Task { @MainActor [weak self] in
             guard let self else { return }

@@ -36,6 +36,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
             NSLog("zb_adblock linked")
         }
 
+        ContentBlocker.shared.start()
+
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = BrowserViewController()
         window.makeKeyAndVisible()

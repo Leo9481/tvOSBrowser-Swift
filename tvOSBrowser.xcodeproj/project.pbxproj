@@ -28,6 +28,15 @@
 		FB5D3CE54228E32FF012C8A1 /* BrowserNativeVideoPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EA2FF3025744F62C593039 /* BrowserNativeVideoPlayerViewController.swift */; };
 		688B2975A935D0212FA20355 /* BrowserWebKitRuntimeShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 852458B41DCE30C77C667C92 /* BrowserWebKitRuntimeShim.m */; };
 		CEAC008A90911993001F7F1E /* BrowserApplicationEventShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */; };
+		B4E6A3F594C4821447CDD657 /* ContentBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84AB1D01246E483FFF6B0A72 /* ContentBlocking.swift */; };
+		3F969611F093A1A600B3AA88 /* NetworkFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D227B7EF0FDF8D99F4B8B21 /* NetworkFilters.swift */; };
+		CAF65322DE9A24E93029A444 /* BlockList.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE4E4C071C4872258AA5466E /* BlockList.swift */; };
+		74266584269C147651B7B346 /* CosmeticFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E83FB11884E669F1063046AC /* CosmeticFilter.swift */; };
+		ACC7B5325ED3FEBD034EB474 /* BuiltInScriptlets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF6CD4BD47BA4FBC9710A86 /* BuiltInScriptlets.swift */; };
+		7F4D8788F92F15273CDEB666 /* PopupBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CF9B29ACA8B2222748DF430 /* PopupBlocking.swift */; };
+		7E491F99CB2B156097C3604B /* easylist.txt in Resources */ = {isa = PBXBuildFile; fileRef = 815E1484D4948518FC355489 /* easylist.txt */; };
+		18054D108D4FDAA1CF5AFAF8 /* easyprivacy.txt in Resources */ = {isa = PBXBuildFile; fileRef = 9BFEF224567AB73FFA154710 /* easyprivacy.txt */; };
+		8147A6D61686649A7CD88021 /* autoconsent.js in Resources */ = {isa = PBXBuildFile; fileRef = EACC447ACC3BCF7D8618E495 /* autoconsent.js */; };
 		CF31F38941FAA4CED82D9D1B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D24597AB41A69EF187418FFF /* Assets.xcassets */; };
 		E359E76856FDA76C4F521936 /* go-back-left-arrow.png in Resources */ = {isa = PBXBuildFile; fileRef = 988211CE56A96CED1B1BEFA8 /* go-back-left-arrow.png */; };
 		E53FE88CF16B94DEDA40EBF5 /* house-outline.png in Resources */ = {isa = PBXBuildFile; fileRef = DE00055CBFCF5595B1DB78AD /* house-outline.png */; };
@@ -68,6 +77,15 @@
 		C3E6C60AB9BCD5E35161D0AC /* BrowserApplicationEventShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "BrowserApplicationEventShim.h"; path = "tvOSBrowser/Runtime/BrowserApplicationEventShim.h"; sourceTree = SOURCE_ROOT; };
 		9551EE87E20B9259885E3E85 /* BrowserApplicationEventShim.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "BrowserApplicationEventShim.m"; path = "tvOSBrowser/Runtime/BrowserApplicationEventShim.m"; sourceTree = SOURCE_ROOT; };
 		35DDD0BA752899DF74BA2334 /* ZBAdblock.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ZBAdblock.h"; path = "tvOSBrowser/Runtime/ZBAdblock.h"; sourceTree = SOURCE_ROOT; };
+		84AB1D01246E483FFF6B0A72 /* ContentBlocking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ContentBlocking.swift"; path = "tvOSBrowser/ContentBlocking/ContentBlocking.swift"; sourceTree = SOURCE_ROOT; };
+		6D227B7EF0FDF8D99F4B8B21 /* NetworkFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NetworkFilters.swift"; path = "tvOSBrowser/ContentBlocking/NetworkFilters.swift"; sourceTree = SOURCE_ROOT; };
+		CE4E4C071C4872258AA5466E /* BlockList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BlockList.swift"; path = "tvOSBrowser/ContentBlocking/BlockList.swift"; sourceTree = SOURCE_ROOT; };
+		E83FB11884E669F1063046AC /* CosmeticFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CosmeticFilter.swift"; path = "tvOSBrowser/ContentBlocking/CosmeticFilter.swift"; sourceTree = SOURCE_ROOT; };
+		8BF6CD4BD47BA4FBC9710A86 /* BuiltInScriptlets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BuiltInScriptlets.swift"; path = "tvOSBrowser/ContentBlocking/BuiltInScriptlets.swift"; sourceTree = SOURCE_ROOT; };
+		6CF9B29ACA8B2222748DF430 /* PopupBlocking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PopupBlocking.swift"; path = "tvOSBrowser/ContentBlocking/PopupBlocking.swift"; sourceTree = SOURCE_ROOT; };
+		815E1484D4948518FC355489 /* easylist.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "easylist.txt"; path = "tvOSBrowser/ContentBlocking/easylist.txt"; sourceTree = SOURCE_ROOT; };
+		9BFEF224567AB73FFA154710 /* easyprivacy.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "easyprivacy.txt"; path = "tvOSBrowser/ContentBlocking/easyprivacy.txt"; sourceTree = SOURCE_ROOT; };
+		EACC447ACC3BCF7D8618E495 /* autoconsent.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "autoconsent.js"; path = "tvOSBrowser/ContentBlocking/autoconsent.js"; sourceTree = SOURCE_ROOT; };
 		F74F4F214CDC68F8F75D9E51 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "tvOSBrowser/Resources/Info.plist"; sourceTree = SOURCE_ROOT; };
 		D24597AB41A69EF187418FFF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "tvOSBrowser/Resources/Assets.xcassets"; sourceTree = SOURCE_ROOT; };
 		988211CE56A96CED1B1BEFA8 /* go-back-left-arrow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "go-back-left-arrow.png"; path = "tvOSBrowser/Resources/MenuIcons/go-back-left-arrow.png"; sourceTree = SOURCE_ROOT; };
@@ -119,6 +137,7 @@
 				38DF21AEF4612506D6BE5CBE /* Views */,
 				B1959E0F1D0B1971EAE269F3 /* Video */,
 				47EF13BD49BE517F4D7A32A0 /* Runtime */,
+				F8BF4D4D4A6C60FBB5D1A6C3 /* ContentBlocking */,
 				887A6F90336FF23D95C3914B /* Resources */,
 			);
 			name = tvOSBrowser;
@@ -198,6 +217,22 @@
 			name = Runtime;
 			sourceTree = "<group>";
 		};
+		F8BF4D4D4A6C60FBB5D1A6C3 /* ContentBlocking */ = {
+			isa = PBXGroup;
+			children = (
+				84AB1D01246E483FFF6B0A72 /* ContentBlocking.swift */,
+				6D227B7EF0FDF8D99F4B8B21 /* NetworkFilters.swift */,
+				CE4E4C071C4872258AA5466E /* BlockList.swift */,
+				E83FB11884E669F1063046AC /* CosmeticFilter.swift */,
+				8BF6CD4BD47BA4FBC9710A86 /* BuiltInScriptlets.swift */,
+				6CF9B29ACA8B2222748DF430 /* PopupBlocking.swift */,
+				815E1484D4948518FC355489 /* easylist.txt */,
+				9BFEF224567AB73FFA154710 /* easyprivacy.txt */,
+				EACC447ACC3BCF7D8618E495 /* autoconsent.js */,
+			);
+			name = ContentBlocking;
+			sourceTree = "<group>";
+		};
 		887A6F90336FF23D95C3914B /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -227,6 +262,7 @@
 				D8E2B34C6803A5DAEDA2CB7E /* Sources */,
 				804DB52E2955449D2F091C7E /* Frameworks */,
 				00513FA0CE487262D0410603 /* Resources */,
+				38404B944F694CAC73788F3D /* Copy Optional Vendor Lists & Scriptlets */,
 			);
 			buildRules = (
 			);
@@ -275,6 +311,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7E491F99CB2B156097C3604B /* easylist.txt in Resources */,
+				18054D108D4FDAA1CF5AFAF8 /* easyprivacy.txt in Resources */,
+				8147A6D61686649A7CD88021 /* autoconsent.js in Resources */,
 				CF31F38941FAA4CED82D9D1B /* Assets.xcassets in Resources */,
 				E359E76856FDA76C4F521936 /* go-back-left-arrow.png in Resources */,
 				E53FE88CF16B94DEDA40EBF5 /* house-outline.png in Resources */,
@@ -290,6 +329,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		38404B944F694CAC73788F3D /* Copy Optional Vendor Lists & Scriptlets */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy Optional Vendor Lists & Scriptlets";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "DEST=\"${BUILT_PRODUCTS_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nif [ -f \"${SRCROOT}/tvOSBrowser/Vendor/scriptlets.json\" ]; then\n  cp \"${SRCROOT}/tvOSBrowser/Vendor/scriptlets.json\" \"${DEST}/\"\nfi\nif [ -d \"${SRCROOT}/tvOSBrowser/Vendor/filters\" ]; then\n  for f in \"${SRCROOT}/tvOSBrowser/Vendor/filters\"/*.txt; do\n    [ -f \"$f\" ] && cp \"$f\" \"${DEST}/\"\n  done\nfi\nexit 0\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		D8E2B34C6803A5DAEDA2CB7E /* Sources */ = {
@@ -317,6 +378,12 @@
 				FB5D3CE54228E32FF012C8A1 /* BrowserNativeVideoPlayerViewController.swift in Sources */,
 				688B2975A935D0212FA20355 /* BrowserWebKitRuntimeShim.m in Sources */,
 				CEAC008A90911993001F7F1E /* BrowserApplicationEventShim.m in Sources */,
+				B4E6A3F594C4821447CDD657 /* ContentBlocking.swift in Sources */,
+				3F969611F093A1A600B3AA88 /* NetworkFilters.swift in Sources */,
+				CAF65322DE9A24E93029A444 /* BlockList.swift in Sources */,
+				74266584269C147651B7B346 /* CosmeticFilter.swift in Sources */,
+				ACC7B5325ED3FEBD034EB474 /* BuiltInScriptlets.swift in Sources */,
+				7F4D8788F92F15273CDEB666 /* PopupBlocking.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

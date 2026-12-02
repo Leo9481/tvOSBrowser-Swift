@@ -8,6 +8,7 @@ protocol BrowserWebViewDelegate: AnyObject {
     func webViewDidFinishLoad(_ webView: BrowserWebView)
     func webView(_ webView: BrowserWebView, didFailLoadWithError error: Error)
     func webView(_ webView: BrowserWebView, didUpdateProgress progress: Double)
+    func webView(_ webView: BrowserWebView, didBlockPopupOrRedirect message: String)
 }
 
 extension BrowserWebViewDelegate {
@@ -17,6 +18,7 @@ extension BrowserWebViewDelegate {
     func webViewDidFinishLoad(_ webView: BrowserWebView) {}
     func webView(_ webView: BrowserWebView, didFailLoadWithError error: Error) {}
     func webView(_ webView: BrowserWebView, didUpdateProgress progress: Double) {}
+    func webView(_ webView: BrowserWebView, didBlockPopupOrRedirect message: String) {}
 }
 
 @MainActor
@@ -29,6 +31,14 @@ final class BrowserWebView: UIView {
     private(set) var isLoading: Bool = false
     private(set) var cachedWebScale: CGFloat = 1.0
     private var hasCachedWebScale: Bool = false
+
+    private var appliedBlocking: BlockingConfiguration?
+    private var appliedScriptlets: String?
+    private var appliedAdsOn: Bool?
+    private var navigationInFlight: Bool = false
+    private var pageFinishedAt: CFTimeInterval = 0
+    private var lastTouchAt: CFTimeInterval = 0
+    private var appLoadAt: CFTimeInterval = 0
 
     var userAgent: String? {
         didSet {
@@ -91,6 +101,38 @@ final class BrowserWebView: UIView {
             runtimeView.backgroundColor = .black
             addSubview(runtimeView)
         }
+
+        CosmeticFilter.registerHandler(on: self)
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleGlobalSelectPress),
+            name: .browserGlobalSelectPressEnded,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleContentBlockerSettingsDidChange),
+            name: .contentBlockerSettingsDidChange,
+            object: nil
+        )
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func handleGlobalSelectPress() {
+        lastTouchAt = CACurrentMediaTime()
+    }
+
+    @objc private func handleContentBlockerSettingsDidChange() {
+        appliedBlocking = nil
+        appliedScriptlets = nil
+        appliedAdsOn = nil
+        if request != nil {
+            reload()
+        }
     }
 
     @available(*, unavailable)
@@ -113,11 +155,13 @@ final class BrowserWebView: UIView {
     }
 
     func loadRequest(_ request: URLRequest) {
+        appLoadAt = CACurrentMediaTime()
         lastRequest = request
         shim.load(request)
     }
 
     func reload() {
+        appLoadAt = CACurrentMediaTime()
         shim.reload()
     }
 
@@ -126,10 +170,12 @@ final class BrowserWebView: UIView {
     }
 
     func goBack() {
+        appLoadAt = CACurrentMediaTime()
         shim.goBack()
     }
 
     func goForward() {
+        appLoadAt = CACurrentMediaTime()
         shim.goForward()
     }
 
@@ -344,12 +390,52 @@ final class BrowserWebView: UIView {
 // MARK: - BrowserWebKitRuntimeDelegate
 
 extension BrowserWebView: BrowserWebKitRuntimeDelegate {
+    private func applyContentBlockingIfNeeded(forHost host: String?) {
+        let config = ContentBlocker.shared.configuration(host: host, original: false)
+        let adsOn = ContentBlocker.shared.settings.isOn(.ads, host: host)
+        let scriptlets = adsOn ? host.flatMap { CosmeticEngine.shared.scriptlets(forHost: $0) } : nil
+
+        if config == appliedBlocking && scriptlets == appliedScriptlets && adsOn == appliedAdsOn {
+            return
+        }
+        appliedBlocking = config
+        appliedScriptlets = scriptlets
+        appliedAdsOn = adsOn
+
+        ContentBlocker.shared.apply(config, to: self)
+        if adsOn {
+            CosmeticFilter.addScript(to: self)
+            BuiltInScriptlets.addScript(to: self)
+            if let scriptlets {
+                addUserScript(scriptlets, mainFrameOnly: true, contentWorld: nil)
+            }
+        }
+    }
+
     nonisolated func runtimeWebViewShouldAllowNavigationRequest(
         _ request: URLRequest?,
         navigationType: Int,
         isMainFrame: Bool
     ) -> Bool {
         MainActor.assumeIsolated {
+            if isMainFrame, let targetURL = request?.url {
+                // WKNavigationTypeOther == -1
+                if navigationType == -1,
+                   ContentBlocker.shared.settings.isOn(.ads, host: shim.currentURL?.host),
+                   PopupBlocking.blocksRedirect(
+                       from: shim.currentURL,
+                       to: targetURL,
+                       navigationInFlight: navigationInFlight,
+                       pageFinishedAt: pageFinishedAt,
+                       lastTouchAt: lastTouchAt,
+                       appLoadAt: appLoadAt
+                   ) {
+                    delegate?.webView(self, didBlockPopupOrRedirect: "Redirect blocked")
+                    return false
+                }
+                applyContentBlockingIfNeeded(forHost: targetURL.host)
+            }
+
             let shouldAllow = delegate?.webView(self, shouldStartLoadWith: request, navigationType: navigationType) ?? true
             if shouldAllow && isMainFrame, let request {
                 lastRequest = request
@@ -360,6 +446,25 @@ extension BrowserWebView: BrowserWebKitRuntimeDelegate {
 
     nonisolated func runtimeWebViewDidRequestNewTab(with request: URLRequest?, navigationType: Int) {
         MainActor.assumeIsolated {
+            if let targetURL = request?.url {
+                let openerHost = shim.currentURL?.host
+                if ContentBlocker.shared.blocksPopup(targetURL, openerHost: openerHost) {
+                    delegate?.webView(self, didBlockPopupOrRedirect: "Popup blocked")
+                    return
+                }
+                // WKNavigationTypeLinkActivated == 0
+                if ContentBlocker.shared.settings.isOn(.ads, host: openerHost),
+                   PopupBlocking.blocksPopup(
+                       linkTapped: navigationType == 0,
+                       from: shim.currentURL,
+                       to: targetURL,
+                       sized: false
+                   ) {
+                    delegate?.webView(self, didBlockPopupOrRedirect: "Popup blocked")
+                    return
+                }
+            }
+
             let handled = delegate?.webView(self, shouldCreateNewTabWith: request, navigationType: navigationType) ?? false
             if !handled, let request {
                 let shouldAllow = delegate?.webView(self, shouldStartLoadWith: request, navigationType: navigationType) ?? true
@@ -373,6 +478,7 @@ extension BrowserWebView: BrowserWebKitRuntimeDelegate {
     nonisolated func runtimeWebViewDidStartNavigation() {
         MainActor.assumeIsolated {
             isLoading = true
+            navigationInFlight = true
             delegate?.webViewDidStartLoad(self)
         }
     }
@@ -380,6 +486,8 @@ extension BrowserWebView: BrowserWebKitRuntimeDelegate {
     nonisolated func runtimeWebViewDidFinishNavigation() {
         MainActor.assumeIsolated {
             isLoading = false
+            navigationInFlight = false
+            pageFinishedAt = CACurrentMediaTime()
             lastTitle = shim.title
             lastRequest = request
             hasCachedWebScale = false
@@ -395,6 +503,7 @@ extension BrowserWebView: BrowserWebKitRuntimeDelegate {
     nonisolated func runtimeWebViewDidFailNavigation(withError error: Error) {
         MainActor.assumeIsolated {
             isLoading = false
+            navigationInFlight = false
             delegate?.webView(self, didFailLoadWithError: error)
         }
     }
@@ -402,6 +511,7 @@ extension BrowserWebView: BrowserWebKitRuntimeDelegate {
     nonisolated func runtimeWebViewWebContentProcessDidTerminate() {
         MainActor.assumeIsolated {
             isLoading = false
+            navigationInFlight = false
         }
     }
 
