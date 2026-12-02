@@ -9,6 +9,9 @@ static NSString * const kWKWebViewConfigurationClassName = @"WKWebViewConfigurat
 static NSString * const kWKWebsiteDataStoreClassName = @"WKWebsiteDataStore";
 static NSString * const kWKUserContentControllerClassName = @"WKUserContentController";
 static NSString * const kWKUserScriptClassName = @"WKUserScript";
+static NSString * const kWKContentRuleListStoreClassName = @"WKContentRuleListStore";
+static NSString * const kWKContentRuleListClassName = @"WKContentRuleList";
+static NSString * const kWKContentWorldClassName = @"WKContentWorld";
 
 static void *kBrowserEstimatedProgressKVOContext = &kBrowserEstimatedProgressKVOContext;
 
@@ -143,40 +146,60 @@ static void BrowserConfigurePrivateMediaPreferences(id _Nullable configuration) 
     BrowserSetBoolSelector(preferences, @"_setVideoQualityIncludesDisplayCompositingEnabled:", YES);
 }
 
-static void BrowserInstallUserScripts(id _Nullable configuration, NSArray<NSString *> *scripts) {
-    if (configuration == nil || scripts.count == 0) {
+static id _Nullable BrowserResolveContentWorld(NSString * _Nullable worldName) {
+    Class worldClass = NSClassFromString(kWKContentWorldClassName);
+    if (worldClass == Nil) {
+        return nil;
+    }
+    if (worldName.length == 0) {
+        SEL pageWorldSel = NSSelectorFromString(@"pageWorld");
+        if ([worldClass respondsToSelector:pageWorldSel]) {
+            return ((id (*)(id, SEL))objc_msgSend)((id)worldClass, pageWorldSel);
+        }
+        return nil;
+    }
+    SEL namedSel = NSSelectorFromString(@"worldWithName:");
+    if ([worldClass respondsToSelector:namedSel]) {
+        return ((id (*)(id, SEL, id))objc_msgSend)((id)worldClass, namedSel, worldName);
+    }
+    return nil;
+}
+
+static void BrowserAddUserScriptToController(id _Nullable ucc,
+                                             NSString *source,
+                                             BOOL mainFrameOnly,
+                                             NSString * _Nullable worldName) {
+    if (ucc == nil || source.length == 0) {
         return;
     }
-
-    Class uccClass = NSClassFromString(kWKUserContentControllerClassName);
     Class scriptClass = NSClassFromString(kWKUserScriptClassName);
-    if (uccClass == Nil || scriptClass == Nil) {
+    SEL addScriptSel = NSSelectorFromString(@"addUserScript:");
+    if (scriptClass == Nil || ![ucc respondsToSelector:addScriptSel]) {
         return;
     }
 
-    id ucc = BrowserObjectGetter(configuration, @"userContentController");
-    SEL setUCC = NSSelectorFromString(@"setUserContentController:");
-    if (ucc == nil && [configuration respondsToSelector:setUCC]) {
-        ucc = ((id (*)(id, SEL))objc_msgSend)((id)uccClass, @selector(new));
-        ((void (*)(id, SEL, id))objc_msgSend)(configuration, setUCC, ucc);
-    }
+    id userScript = nil;
+    SEL initWithWorldSel = NSSelectorFromString(@"initWithSource:injectionTime:forMainFrameOnly:inContentWorld:");
+    id world = BrowserResolveContentWorld(worldName);
 
-    SEL addScript = NSSelectorFromString(@"addUserScript:");
-    SEL initScript = NSSelectorFromString(@"initWithSource:injectionTime:forMainFrameOnly:");
-    if (ucc == nil || ![ucc respondsToSelector:addScript] || ![scriptClass instancesRespondToSelector:initScript]) {
-        return;
-    }
-
-    for (NSString *source in scripts) {
-        if (source.length == 0) {
-            continue;
-        }
-        id userScript = ((id (*)(id, SEL))objc_msgSend)((id)scriptClass, @selector(alloc));
+    if (world != nil && [scriptClass instancesRespondToSelector:initWithWorldSel]) {
+        userScript = ((id (*)(id, SEL))objc_msgSend)((id)scriptClass, @selector(alloc));
         // WKUserScriptInjectionTimeAtDocumentStart == 0
-        userScript = ((id (*)(id, SEL, id, NSInteger, BOOL))objc_msgSend)(userScript, initScript, source, 0, NO);
-        if (userScript != nil) {
-            ((void (*)(id, SEL, id))objc_msgSend)(ucc, addScript, userScript);
+        userScript = ((id (*)(id, SEL, id, NSInteger, BOOL, id))objc_msgSend)(
+            userScript, initWithWorldSel, source, 0, mainFrameOnly, world
+        );
+    } else {
+        SEL initBasicSel = NSSelectorFromString(@"initWithSource:injectionTime:forMainFrameOnly:");
+        if ([scriptClass instancesRespondToSelector:initBasicSel]) {
+            userScript = ((id (*)(id, SEL))objc_msgSend)((id)scriptClass, @selector(alloc));
+            userScript = ((id (*)(id, SEL, id, NSInteger, BOOL))objc_msgSend)(
+                userScript, initBasicSel, source, 0, mainFrameOnly
+            );
         }
+    }
+
+    if (userScript != nil) {
+        ((void (*)(id, SEL, id))objc_msgSend)(ucc, addScriptSel, userScript);
     }
 }
 
@@ -231,11 +254,98 @@ static NSString * _Nullable BrowserGetterFromSetter(NSString *setterName) {
     return stem.length == 1 ? first : [first stringByAppendingString:[stem substringFromIndex:1]];
 }
 
+#pragma mark - Reply-Capable Script Message Handler
+
+@interface BrowserScriptReplyHandler : NSObject
+
+@property (nonatomic, copy) void (^handler)(id _Nullable body, void (^reply)(id _Nullable result));
+
+- (instancetype)initWithHandler:(void (^)(id _Nullable body, void (^reply)(id _Nullable result)))handler;
+
+@end
+
+@implementation BrowserScriptReplyHandler
+
+- (instancetype)initWithHandler:(void (^)(id _Nullable body, void (^reply)(id _Nullable result)))handler {
+    self = [super init];
+    if (self) {
+        _handler = [handler copy];
+    }
+    return self;
+}
+
+- (void)userContentController:(__unused id)userContentController
+      didReceiveScriptMessage:(id)message
+                 replyHandler:(void (^)(id _Nullable reply, NSString * _Nullable errorMessage))replyHandler {
+    id body = BrowserObjectGetter(message, @"body");
+    if (self.handler == nil) {
+        if (replyHandler != nil) {
+            replyHandler(nil, nil);
+        }
+        return;
+    }
+    self.handler(body, ^(id _Nullable result) {
+        if (replyHandler != nil) {
+            replyHandler(result, nil);
+        }
+    });
+}
+
+@end
+
+#pragma mark - Rule List Store & Cache
+
+static NSMutableDictionary<NSString *, id> *BrowserRuleListCache(void) {
+    static NSMutableDictionary<NSString *, id> *cache = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        cache = [NSMutableDictionary dictionary];
+    });
+    return cache;
+}
+
+static id _Nullable BrowserContentRuleListStore(void) {
+    static id store = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        BrowserEnsureWebKitLoaded();
+        Class storeClass = NSClassFromString(kWKContentRuleListStoreClassName);
+        if (storeClass == Nil) {
+            return;
+        }
+
+        SEL storeWithURLSel = NSSelectorFromString(@"storeWithURL:");
+        if ([storeClass respondsToSelector:storeWithURLSel]) {
+            NSArray<NSURL *> *caches = [NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask];
+            NSURL *cachesURL = caches.firstObject;
+            if (cachesURL != nil) {
+                NSURL *compiledURL = [[cachesURL URLByAppendingPathComponent:@"content-blocking" isDirectory:YES]
+                                      URLByAppendingPathComponent:@"compiled" isDirectory:YES];
+                [NSFileManager.defaultManager createDirectoryAtURL:compiledURL
+                                       withIntermediateDirectories:YES
+                                                        attributes:nil
+                                                             error:nil];
+                store = ((id (*)(id, SEL, id))objc_msgSend)((id)storeClass, storeWithURLSel, compiledURL);
+            }
+        }
+
+        if (store == nil) {
+            SEL defaultStoreSel = NSSelectorFromString(@"defaultStore");
+            if ([storeClass respondsToSelector:defaultStoreSel]) {
+                store = ((id (*)(id, SEL))objc_msgSend)((id)storeClass, defaultStoreSel);
+            }
+        }
+    });
+    return store;
+}
+
 #pragma mark - BrowserWebKitRuntimeShim
 
 @interface BrowserWebKitRuntimeShim ()
 
 @property (nonatomic, strong, nullable) id runtimeWebView;
+@property (nonatomic, strong, nullable) id userContentController;
+@property (nonatomic, copy) NSArray<NSString *> *baseUserScripts;
 @property (nonatomic, assign) BOOL observingProgress;
 
 @end
@@ -249,14 +359,29 @@ static NSString * _Nullable BrowserGetterFromSetter(NSString *setterName) {
     self = [super init];
     if (self) {
         BrowserEnsureWebKitLoaded();
+        _baseUserScripts = [userScripts copy] ?: @[];
 
         Class configClass = NSClassFromString(kWKWebViewConfigurationClassName);
         Class webViewClass = NSClassFromString(kWKWebViewClassName);
+        Class uccClass = NSClassFromString(kWKUserContentControllerClassName);
+
         if (configClass != Nil && webViewClass != Nil) {
             id configuration = ((id (*)(id, SEL))objc_msgSend)((id)configClass, @selector(new));
             BrowserSetBoolSelector(configuration, @"setAllowsInlineMediaPlayback:", allowsInlineMediaPlayback);
             BrowserConfigurePrivateMediaPreferences(configuration);
-            BrowserInstallUserScripts(configuration, userScripts);
+
+            // Always create and retain the WKUserContentController.
+            id ucc = BrowserObjectGetter(configuration, @"userContentController");
+            SEL setUCCSel = NSSelectorFromString(@"setUserContentController:");
+            if (ucc == nil && uccClass != Nil && [configuration respondsToSelector:setUCCSel]) {
+                ucc = ((id (*)(id, SEL))objc_msgSend)((id)uccClass, @selector(new));
+                ((void (*)(id, SEL, id))objc_msgSend)(configuration, setUCCSel, ucc);
+            }
+            _userContentController = ucc;
+
+            for (NSString *source in _baseUserScripts) {
+                BrowserAddUserScriptToController(ucc, source, NO, nil);
+            }
 
             id webViewObject = ((id (*)(id, SEL))objc_msgSend)((id)webViewClass, @selector(alloc));
             SEL initSel = NSSelectorFromString(@"initWithFrame:configuration:");
@@ -298,6 +423,13 @@ static NSString * _Nullable BrowserGetterFromSetter(NSString *setterName) {
                                      forKeyPath:@"estimatedProgress"
                                         context:kBrowserEstimatedProgressKVOContext];
         } @catch (__unused NSException *exception) {}
+    }
+
+    if (self.userContentController != nil) {
+        SEL removeAllHandlersSel = NSSelectorFromString(@"removeAllScriptMessageHandlers");
+        if ([self.userContentController respondsToSelector:removeAllHandlersSel]) {
+            ((void (*)(id, SEL))objc_msgSend)(self.userContentController, removeAllHandlersSel);
+        }
     }
 
     if (self.runtimeWebView != nil) {
@@ -468,6 +600,221 @@ static NSString * _Nullable BrowserGetterFromSetter(NSString *setterName) {
         if (completionHandler != nil) {
             completionHandler(error == nil ? BrowserStringFromJSResult(result) : nil, error);
         }
+    });
+}
+
+#pragma mark - Content Blocking (Instance)
+
+- (void)resetContentBlocking {
+    if (self.userContentController == nil) {
+        return;
+    }
+    SEL removeScriptsSel = NSSelectorFromString(@"removeAllUserScripts");
+    if ([self.userContentController respondsToSelector:removeScriptsSel]) {
+        ((void (*)(id, SEL))objc_msgSend)(self.userContentController, removeScriptsSel);
+    }
+    SEL removeRuleListsSel = NSSelectorFromString(@"removeAllContentRuleLists");
+    if ([self.userContentController respondsToSelector:removeRuleListsSel]) {
+        ((void (*)(id, SEL))objc_msgSend)(self.userContentController, removeRuleListsSel);
+    }
+    for (NSString *source in self.baseUserScripts) {
+        BrowserAddUserScriptToController(self.userContentController, source, NO, nil);
+    }
+}
+
+- (void)addUserScript:(NSString *)source
+        mainFrameOnly:(BOOL)mainFrameOnly
+         contentWorld:(nullable NSString *)worldName {
+    BrowserAddUserScriptToController(self.userContentController, source, mainFrameOnly, worldName);
+}
+
+- (BOOL)addContentRuleListWithIdentifier:(NSString *)identifier {
+    if (self.userContentController == nil || identifier.length == 0) {
+        return NO;
+    }
+    SEL addRuleListSel = NSSelectorFromString(@"addContentRuleList:");
+    if (![self.userContentController respondsToSelector:addRuleListSel]) {
+        return NO;
+    }
+    id ruleList = BrowserRuleListCache()[identifier];
+    if (ruleList == nil) {
+        return NO;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(self.userContentController, addRuleListSel, ruleList);
+    return YES;
+}
+
+- (BOOL)addMessageHandlerNamed:(NSString *)name
+                  contentWorld:(nullable NSString *)worldName
+                       handler:(void (^)(id _Nullable body, void (^reply)(id _Nullable result)))handler {
+    if (self.userContentController == nil || name.length == 0) {
+        return NO;
+    }
+    SEL addHandlerSel = NSSelectorFromString(@"addScriptMessageHandlerWithReply:contentWorld:name:");
+    if (![self.userContentController respondsToSelector:addHandlerSel]) {
+        NSLog(@"[ContentBlocking] addScriptMessageHandlerWithReply:contentWorld:name: unavailable");
+        return NO;
+    }
+
+    id world = BrowserResolveContentWorld(worldName);
+    if (world == nil) {
+        world = BrowserResolveContentWorld(nil);
+    }
+    if (world == nil) {
+        NSLog(@"[ContentBlocking] WKContentWorld unavailable for message handler %@", name);
+        return NO;
+    }
+
+    static dispatch_once_t protocolToken;
+    dispatch_once(&protocolToken, ^{
+        Protocol *p = objc_getProtocol("WKScriptMessageHandlerWithReply");
+        if (p != NULL) {
+            class_addProtocol([BrowserScriptReplyHandler class], p);
+        }
+    });
+
+    BrowserScriptReplyHandler *proxy = [[BrowserScriptReplyHandler alloc] initWithHandler:handler];
+    ((void (*)(id, SEL, id, id, id))objc_msgSend)(self.userContentController, addHandlerSel, proxy, world, name);
+    return YES;
+}
+
+#pragma mark - Content Blocking (Class / Store)
+
++ (NSString *)contentBlockingCapabilityReport {
+    BrowserEnsureWebKitLoaded();
+
+    Class storeClass = NSClassFromString(kWKContentRuleListStoreClassName);
+    Class listClass = NSClassFromString(kWKContentRuleListClassName);
+    Class worldClass = NSClassFromString(kWKContentWorldClassName);
+    Class scriptClass = NSClassFromString(kWKUserScriptClassName);
+    Class uccClass = NSClassFromString(kWKUserContentControllerClassName);
+
+    id store = BrowserContentRuleListStore();
+
+    NSMutableString *r = [NSMutableString string];
+    void (^line)(NSString *, BOOL) = ^(NSString *label, BOOL ok) {
+        [r appendFormat:@"%@: %@\n", label, ok ? @"YES" : @"NO"];
+    };
+
+    [r appendString:@"Classes:\n"];
+    line(@"  WKContentRuleListStore", storeClass != Nil);
+    line(@"  WKContentRuleList", listClass != Nil);
+    line(@"  WKContentWorld", worldClass != Nil);
+    line(@"  WKUserScript", scriptClass != Nil);
+    line(@"  WKUserContentController", uccClass != Nil);
+
+    [r appendString:@"\nWKContentRuleListStore:\n"];
+    line(@"  +defaultStore", storeClass != Nil && [storeClass respondsToSelector:NSSelectorFromString(@"defaultStore")]);
+    line(@"  +storeWithURL:", storeClass != Nil && [storeClass respondsToSelector:NSSelectorFromString(@"storeWithURL:")]);
+    line(@"  store instance created", store != nil);
+    line(@"  compileContentRuleListForIdentifier:...", store != nil && [store respondsToSelector:NSSelectorFromString(@"compileContentRuleListForIdentifier:encodedContentRuleList:completionHandler:")]);
+    line(@"  lookUpContentRuleListForIdentifier:...", store != nil && [store respondsToSelector:NSSelectorFromString(@"lookUpContentRuleListForIdentifier:completionHandler:")]);
+    line(@"  removeContentRuleListForIdentifier:...", store != nil && [store respondsToSelector:NSSelectorFromString(@"removeContentRuleListForIdentifier:completionHandler:")]);
+    line(@"  getAvailableContentRuleListIdentifiers:", store != nil && [store respondsToSelector:NSSelectorFromString(@"getAvailableContentRuleListIdentifiers:")]);
+
+    [r appendString:@"\nWKUserContentController:\n"];
+    line(@"  addContentRuleList:", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"addContentRuleList:")]);
+    line(@"  removeAllContentRuleLists", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"removeAllContentRuleLists")]);
+    line(@"  removeAllUserScripts", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"removeAllUserScripts")]);
+    line(@"  addUserScript:", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"addUserScript:")]);
+    line(@"  addScriptMessageHandlerWithReply:contentWorld:name:", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"addScriptMessageHandlerWithReply:contentWorld:name:")]);
+    line(@"  removeScriptMessageHandlerForName:contentWorld:", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"removeScriptMessageHandlerForName:contentWorld:")]);
+    line(@"  removeAllScriptMessageHandlers", uccClass != Nil && [uccClass instancesRespondToSelector:NSSelectorFromString(@"removeAllScriptMessageHandlers")]);
+
+    [r appendString:@"\nWKContentWorld & WKUserScript:\n"];
+    line(@"  +[WKContentWorld pageWorld]", worldClass != Nil && [worldClass respondsToSelector:NSSelectorFromString(@"pageWorld")]);
+    line(@"  +[WKContentWorld worldWithName:]", worldClass != Nil && [worldClass respondsToSelector:NSSelectorFromString(@"worldWithName:")]);
+    line(@"  WKUserScript 4-arg inContentWorld:", scriptClass != Nil && [scriptClass instancesRespondToSelector:NSSelectorFromString(@"initWithSource:injectionTime:forMainFrameOnly:inContentWorld:")]);
+    line(@"  Protocol WKScriptMessageHandlerWithReply", objc_getProtocol("WKScriptMessageHandlerWithReply") != NULL);
+
+    return r;
+}
+
++ (void)compileRuleListWithIdentifier:(NSString *)identifier
+                                 json:(NSString *)json
+                           completion:(void (^)(BOOL ok, NSString * _Nullable error))completion {
+    id store = BrowserContentRuleListStore();
+    SEL sel = NSSelectorFromString(@"compileContentRuleListForIdentifier:encodedContentRuleList:completionHandler:");
+    if (store == nil || ![store respondsToSelector:sel] || identifier.length == 0 || json.length == 0) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completion(NO, @"WKContentRuleListStore unavailable");
+        });
+        return;
+    }
+
+    ((void (*)(id, SEL, id, id, id))objc_msgSend)(store, sel, identifier, json, ^(id ruleList, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (ruleList != nil && error == nil) {
+                BrowserRuleListCache()[identifier] = ruleList;
+                completion(YES, nil);
+            } else {
+                completion(NO, error.localizedDescription ?: @"Unknown compile error");
+            }
+        });
+    });
+}
+
++ (void)ruleListExistsWithIdentifier:(NSString *)identifier
+                          completion:(void (^)(BOOL exists))completion {
+    id store = BrowserContentRuleListStore();
+    SEL sel = NSSelectorFromString(@"lookUpContentRuleListForIdentifier:completionHandler:");
+    if (store == nil || ![store respondsToSelector:sel] || identifier.length == 0) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completion(NO);
+        });
+        return;
+    }
+
+    ((void (*)(id, SEL, id, id))objc_msgSend)(store, sel, identifier, ^(id ruleList, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (ruleList != nil && error == nil) {
+                BrowserRuleListCache()[identifier] = ruleList;
+                completion(YES);
+            } else {
+                completion(NO);
+            }
+        });
+    });
+}
+
++ (void)removeRuleListWithIdentifier:(NSString *)identifier
+                          completion:(void (^ _Nullable)(void))completion {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (identifier.length > 0) {
+            [BrowserRuleListCache() removeObjectForKey:identifier];
+        }
+    });
+
+    id store = BrowserContentRuleListStore();
+    SEL sel = NSSelectorFromString(@"removeContentRuleListForIdentifier:completionHandler:");
+    if (store == nil || ![store respondsToSelector:sel] || identifier.length == 0) {
+        if (completion != nil) {
+            dispatch_async(dispatch_get_main_queue(), completion);
+        }
+        return;
+    }
+
+    ((void (*)(id, SEL, id, id))objc_msgSend)(store, sel, identifier, ^(__unused NSError *error) {
+        if (completion != nil) {
+            dispatch_async(dispatch_get_main_queue(), completion);
+        }
+    });
+}
+
++ (void)availableRuleListIdentifiers:(void (^)(NSArray<NSString *> *identifiers))completion {
+    id store = BrowserContentRuleListStore();
+    SEL sel = NSSelectorFromString(@"getAvailableContentRuleListIdentifiers:");
+    if (store == nil || ![store respondsToSelector:sel]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completion(@[]);
+        });
+        return;
+    }
+
+    ((void (*)(id, SEL, id))objc_msgSend)(store, sel, ^(NSArray<NSString *> *identifiers) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completion(identifiers ?: @[]);
+        });
     });
 }
 

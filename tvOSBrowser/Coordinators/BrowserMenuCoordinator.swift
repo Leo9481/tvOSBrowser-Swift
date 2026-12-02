@@ -394,6 +394,9 @@ final class BrowserMenuCoordinator {
                 },
             ]),
             BrowserAdvancedMenuSection(title: "Diagnostics", items: [
+                BrowserAdvancedMenuItem(title: "Content Blocking Diagnostics", style: .default) { [weak self] in
+                    self?.presentContentBlockingDiagnostics()
+                },
                 BrowserAdvancedMenuItem(title: "Media Diagnostics", style: .default) { [weak self] in
                     Task { @MainActor in
                         await self?.presentMediaDiagnostics()
@@ -650,6 +653,14 @@ final class BrowserMenuCoordinator {
             ? String(report.prefix(1800)) + "\n\nFull report logged to console."
             : report
         let alert = UIAlertController(title: "WebKit Media Prefs", message: preview, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: nil, style: .cancel))
+        host?.browserPresentViewController(alert)
+    }
+
+    private func presentContentBlockingDiagnostics() {
+        let report = BrowserWebView.contentBlockingCapabilityReport()
+        Self.logger.info("ContentBlockingCapabilities:\n\(report)")
+        let alert = UIAlertController(title: "Content Blocking Diagnostics", message: report, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: nil, style: .cancel))
         host?.browserPresentViewController(alert)
     }

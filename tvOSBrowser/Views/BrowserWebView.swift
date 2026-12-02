@@ -199,6 +199,66 @@ final class BrowserWebView: UIView {
         shim.runtimeMediaPreferenceReport()
     }
 
+    // MARK: - Content Blocking Wrappers
+
+    func resetContentBlocking() {
+        shim.resetContentBlocking()
+    }
+
+    func addUserScript(_ source: String, mainFrameOnly: Bool, contentWorld: String?) {
+        shim.addUserScript(source, mainFrameOnly: mainFrameOnly, contentWorld: contentWorld)
+    }
+
+    @discardableResult
+    func addContentRuleList(withIdentifier identifier: String) -> Bool {
+        shim.addContentRuleList(withIdentifier: identifier)
+    }
+
+    @discardableResult
+    func addMessageHandler(
+        named name: String,
+        contentWorld: String?,
+        handler: @escaping (Any?, @escaping (Any?) -> Void) -> Void
+    ) -> Bool {
+        shim.addMessageHandler(named: name, contentWorld: contentWorld, handler: handler)
+    }
+
+    static func contentBlockingCapabilityReport() -> String {
+        BrowserWebKitRuntimeShim.contentBlockingCapabilityReport()
+    }
+
+    static func compileRuleList(identifier: String, json: String) async -> (ok: Bool, error: String?) {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.compileRuleList(withIdentifier: identifier, json: json) { ok, error in
+                continuation.resume(returning: (ok, error))
+            }
+        }
+    }
+
+    static func ruleListExists(identifier: String) async -> Bool {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.ruleListExists(withIdentifier: identifier) { exists in
+                continuation.resume(returning: exists)
+            }
+        }
+    }
+
+    static func removeRuleList(identifier: String) async {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.removeRuleList(withIdentifier: identifier) {
+                continuation.resume()
+            }
+        }
+    }
+
+    static func availableRuleListIdentifiers() async -> [String] {
+        await withCheckedContinuation { continuation in
+            BrowserWebKitRuntimeShim.availableRuleListIdentifiers { identifiers in
+                continuation.resume(returning: identifiers)
+            }
+        }
+    }
+
     private func applyPageScalingIfNeeded() {
         guard let scrollView = shim.scrollView, !scrollView.bounds.isEmpty else { return }
 
